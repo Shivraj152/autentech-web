@@ -1,0 +1,59 @@
+{
+  "name": "lumavane",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "check:deps": "node scripts/check-deps.mjs",
+    "check:og": "node scripts/check-og.mjs",
+    "check:launch": "node scripts/launch-check.mjs",
+    "test:email": "node scripts/test-email.mjs",
+    "test:e2e": "playwright test",
+    "test:smoke": "playwright test --grep @smoke --project=desktop-1440x900",
+    "check": "npm run check:deps && npm run typecheck && npm run lint && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "@calcom/embed-react": "^1.5.3",
+    "@gsap/react": "^2.1.1",
+    "@hookform/resolvers": "^3.10.0",
+    "@react-three/drei": "^10.0.0",
+    "@react-three/fiber": "^9.0.0",
+    "@react-three/postprocessing": "^3.0.4",
+    "@upstash/ratelimit": "^2.0.5",
+    "@upstash/redis": "^1.34.4",
+    "framer-motion": "^12.4.7",
+    "gsap": "^3.12.7",
+    "lenis": "^1.1.20",
+    "lucide-react": "^1.16.0",
+    "maath": "^0.10.8",
+    "next": "^15.1.7",
+    "postprocessing": "^6.36.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.2",
+    "resend": "^4.1.2",
+    "three": "^0.173.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.50.1",
+    "@tailwindcss/postcss": "^4.0.7",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@types/three": "^0.173.0",
+    "eslint": "^9.20.1",
+    "eslint-config-next": "^15.1.7",
+    "postcss": "^8.5.2",
+    "tailwindcss": "^4.0.7",
+    "typescript": "^5.7.3"
+  }
+}

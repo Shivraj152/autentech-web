@@ -36,14 +36,14 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: 'Book a call',
-        url: '/book?source=shortcut',
-        description: 'Book a free architecture consultation',
+        name: 'Contact Us',
+        url: '/#cta',
+        description: 'Contact AutenTech on WhatsApp or Gmail',
       },
       {
         name: 'About us',
         url: '/about?source=shortcut',
-        description: 'Meet the team behind Lumavane',
+        description: 'Meet the team behind AutenTech',
       },
     ],
   };

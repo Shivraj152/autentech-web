@@ -6,7 +6,13 @@ import * as THREE from 'three';
 import { motionConfig } from '@/data/motionConfig';
 import { pointerStore, damp, motionTelemetry } from '@/lib/motion';
 
-export default function NeuralNet({ isVisible = true }: { isVisible?: boolean }) {
+export default function NeuralNet({
+  isVisible = true,
+  isLight = false,
+}: {
+  isVisible?: boolean;
+  isLight?: boolean;
+}) {
   const groupRef = useRef<THREE.Group>(null);
   const instancedNodesRef = useRef<THREE.InstancedMesh>(null);
   const lineSegmentsRef = useRef<THREE.LineSegments>(null);
@@ -70,7 +76,8 @@ export default function NeuralNet({ isVisible = true }: { isVisible?: boolean })
     () => ({
       uTime: { value: 0 },
       uProgress: { value: 0 },
-      uColor: { value: new THREE.Color('#c6ff3d') },
+      uBoost: { value: 1.0 },
+      uColor: { value: new THREE.Color('#3B82F6') },
     }),
     []
   );
@@ -90,7 +97,7 @@ export default function NeuralNet({ isVisible = true }: { isVisible?: boolean })
     motionTelemetry.scenePowerOnElapsed['ai-automation'] = elapsedRef.current;
 
     // 1. Layer-by-layer node condensation (120 ms stagger per §2.1 item 2)
-    if (instancedNodesRef.current) {
+    if (instancedNodesRef.current && (!formedRef.current || progress <= 1.05)) {
       nodePositions.forEach((pos, idx) => {
         const layer = nodeLayers[idx];
         const layerDelay = layer * 0.12;
@@ -114,6 +121,8 @@ export default function NeuralNet({ isVisible = true }: { isVisible?: boolean })
       if (mat.uniforms) {
         mat.uniforms.uTime.value = elapsedRef.current;
         mat.uniforms.uProgress.value = progress;
+        mat.uniforms.uColor.value.set(isLight ? '#1D4ED8' : '#3B82F6');
+        mat.uniforms.uBoost.value = isLight ? 0.9 : 1.0;
       }
     }
 
@@ -144,7 +153,7 @@ export default function NeuralNet({ isVisible = true }: { isVisible?: boolean })
         args={[undefined, undefined, nodePositions.length]}
       >
         <sphereGeometry args={[1, 12, 12]} />
-        <meshBasicMaterial color="#c6ff3d" />
+        <meshBasicMaterial color={isLight ? '#0284C7' : '#06B6D4'} />
       </instancedMesh>
 
       {/* Edges with pulse shader (1 draw call, <= 300 edges) */}
@@ -176,11 +185,12 @@ export default function NeuralNet({ isVisible = true }: { isVisible?: boolean })
           fragmentShader={/* glsl */ `
             uniform vec3 uColor;
             uniform float uProgress;
+            uniform float uBoost;
             varying float vPulse;
 
             void main() {
-              float alpha = clamp(uProgress * (0.2 + vPulse * 0.6), 0.0, 0.8);
-              gl_FragColor = vec4(uColor * (1.0 + vPulse * 0.8), alpha);
+              float alpha = clamp(uProgress * (0.35 + vPulse * 0.65), 0.0, 0.92);
+              gl_FragColor = vec4(uColor * (uBoost + vPulse * 0.45), alpha);
             }
           `}
         />

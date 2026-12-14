@@ -1,85 +1,66 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { PUBLIC_EMAIL } from '@/data/site';
-import { ShieldAlert } from 'lucide-react';
+import { PHONE_DISPLAY, PUBLIC_EMAIL } from '@/data/site';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'Lumavane Terms of Service draft and business engagement terms.',
+  description: 'AutenTech website usage terms and general client engagement guidelines.',
 };
 
 export default function TermsPage() {
   return (
-    <div className="w-full max-w-4xl mx-auto px-6 py-28 flex flex-col gap-10">
-      {/* Draft Review Banner (§13.1, §25.3) */}
-      <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-center gap-3">
-        <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
-        <span>Draft. Review with a professional before publishing.</span>
+    <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-24 sm:py-28 flex flex-col gap-10">
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-mono font-bold text-signal uppercase tracking-widest">
+          AutenTech Legal
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink">
+          Terms of Service
+        </h1>
+        <p className="text-xs text-ink-faint font-mono">Last updated: December 2026</p>
       </div>
-
-      <h1 className="font-display text-4xl font-bold text-ink">
-        Terms of Service
-      </h1>
 
       <div className="flex flex-col gap-8 text-sm text-ink-soft leading-relaxed">
         <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">1. About These Terms</h2>
+          <h2 className="font-display text-lg font-bold text-ink mb-2">1. Website Scope</h2>
           <p>
-            These terms govern your use of the Lumavane website. Commercial software development and consulting services are governed by separate, formally signed client agreements.
+            These terms govern general use of the AutenTech website. All paid software engineering, AI automation, digital marketing, and creative media engagements are governed by a separate written scope and agreement approved before work begins.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">2. Our Services</h2>
+          <h2 className="font-display text-lg font-bold text-ink mb-2">2. Concept Previews &amp; Client Showcase</h2>
           <p>
-            Work is defined in a written proposal that you approve. This website is general information, not a binding offer or contract.
+            Interactive device previews on this site marked as concepts or simulations illustrate technical layout and workflow capabilities. Active client work is labeled explicitly.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">3. Payments</h2>
-          <p>[PAYMENT TERMS]</p>
-        </section>
-
-        <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">4. Ownership of Work</h2>
+          <h2 className="font-display text-lg font-bold text-ink mb-2">3. Ownership of Deliverables</h2>
           <p>
-            Once a project is paid for, the code, designs, and credentials belong to you. We confirm this in writing in every commercial proposal. [CONFIRM: must match FAQ answer]
+            Once an agreed project milestone or engagement is paid in full, custom source code, creative deliverables, and brand accounts configured for your project belong to you as specified in your written proposal.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">5. Confidentiality</h2>
+          <h2 className="font-display text-lg font-bold text-ink mb-2">4. Confidentiality</h2>
           <p>
-            We keep your project information private and will sign an NDA on request. // CONFIRM
+            We treat client ideas, internal workflows, and business data shared during consultations as confidential and can sign a mutual NDA prior to technical discovery.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">6. No Guarantees</h2>
+          <h2 className="font-display text-lg font-bold text-ink mb-2">5. Honest Expectations</h2>
           <p>
-            We cannot guarantee specific business results such as sales volumes or third-party search rankings.
+            We build measurable, reliable systems and marketing campaigns, while noting honestly that specific sales volumes or third-party search/ad platform rankings depend on multiple external factors outside any agency&apos;s sole control.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">7. Limits of Liability</h2>
-          <p>[LEGAL REVIEW REQUIRED]</p>
-        </section>
-
-        <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">8. Governing Law</h2>
-          <p>[JURISDICTION]</p>
-        </section>
-
-        <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">9. Changes</h2>
-          <p>We reserve the right to revise these terms. Last updated: [DATE].</p>
-        </section>
-
-        <section>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">10. Contact</h2>
-          <p>For inquiries regarding these terms: {PUBLIC_EMAIL}.</p>
+          <h2 className="font-display text-lg font-bold text-ink mb-2">6. Contact</h2>
+          <p>
+            For questions regarding these terms or formal client agreements, email {PUBLIC_EMAIL} or message WhatsApp {PHONE_DISPLAY}.
+          </p>
         </section>
       </div>
     </div>

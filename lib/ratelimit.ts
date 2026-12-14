@@ -15,19 +15,19 @@ if (url && token) {
     leadLimiter = new Ratelimit({
       redis,
       limiter: Ratelimit.slidingWindow(5, '10 m'),
-      prefix: 'lumavane:ratelimit:lead',
+      prefix: 'autentech:ratelimit:lead',
     });
     feedbackLimiter = new Ratelimit({
       redis,
       limiter: Ratelimit.slidingWindow(10, '10 m'),
-      prefix: 'lumavane:ratelimit:feedback',
+      prefix: 'autentech:ratelimit:feedback',
     });
     chatLimiter = new Ratelimit({
       redis,
       limiter: Ratelimit.slidingWindow(10, '10 m'),
-      prefix: 'lumavane:ratelimit:chat',
+      prefix: 'autentech:ratelimit:chat',
     });
-  } catch (err) {
+  } catch {
     console.warn('[RATELIMIT] Redis initialisation failed. Failing open.');
   }
 }

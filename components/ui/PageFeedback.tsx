@@ -14,9 +14,9 @@ export default function PageFeedback() {
 
   useEffect(() => {
     try {
-      const isAnswered = sessionStorage.getItem(`lumavane_feedback_${pathname}`) === 'true';
+      const isAnswered = sessionStorage.getItem(`autentech_feedback_${pathname}`) === 'true';
       if (isAnswered) setAnswered(true);
-    } catch (e) {
+    } catch {
       // ignore
     }
   }, [pathname]);
@@ -30,13 +30,13 @@ export default function PageFeedback() {
       setSubmitted(true);
       setAnswered(true);
       try {
-        sessionStorage.setItem(`lumavane_feedback_${pathname}`, 'true');
+        sessionStorage.setItem(`autentech_feedback_${pathname}`, 'true');
         await fetch('/api/feedback', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ path: pathname, helpful: true }),
         });
-      } catch (e) {
+      } catch {
         // fail silently per §23.2
       }
     }
@@ -47,7 +47,7 @@ export default function PageFeedback() {
     setSubmitted(true);
     setAnswered(true);
     try {
-      sessionStorage.setItem(`lumavane_feedback_${pathname}`, 'true');
+      sessionStorage.setItem(`autentech_feedback_${pathname}`, 'true');
       await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -57,7 +57,7 @@ export default function PageFeedback() {
           comment: comment.slice(0, 300),
         }),
       });
-    } catch (e) {
+    } catch {
       // ignore
     }
   };

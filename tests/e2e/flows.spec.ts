@@ -8,7 +8,7 @@ test.describe('Lumavane E2E Flow Suite (F1 - F31)', () => {
     await expect(page).toHaveTitle(/Lumavane/i);
     const nav = page.locator('nav').first();
     await expect(nav).toBeVisible();
-    const primaryCta = page.locator('[data-cta="primary"]').first();
+    const primaryCta = page.locator('[data-cta="primary"]:visible').first();
     await expect(primaryCta).toBeVisible();
     await expect(primaryCta).toHaveAttribute('href', '/book');
   });
@@ -18,8 +18,49 @@ test.describe('Lumavane E2E Flow Suite (F1 - F31)', () => {
     await page.goto('/');
     const mainHeading = page.locator('h1').first();
     await expect(mainHeading).toBeVisible();
-    const primaryCta = page.locator('[data-cta="primary"]').first();
+    const primaryCta = page.locator('[data-cta="primary"]:visible').first();
     await expect(primaryCta).toBeVisible();
+  });
+
+  test('Hero H1 full sentence stability (300ms, 3s, desktop, mobile, no-JS, reduced motion)', async ({ page, browser }) => {
+    const expectedSentence = 'We build software that thinks, scales and sells.';
+
+    // Desktop 1440x900
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(300);
+    let h1 = await page.locator('h1').first().innerText();
+    expect(h1.replace(/\s+/g, ' ').trim()).toBe(expectedSentence);
+
+    await page.waitForTimeout(2700); // reaches 3s after load
+    h1 = await page.locator('h1').first().innerText();
+    expect(h1.replace(/\s+/g, ' ').trim()).toBe(expectedSentence);
+
+    // Mobile 390x844
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.waitForTimeout(300);
+    h1 = await page.locator('h1').first().innerText();
+    expect(h1.replace(/\s+/g, ' ').trim()).toBe(expectedSentence);
+
+    await page.waitForTimeout(2700);
+    h1 = await page.locator('h1').first().innerText();
+    expect(h1.replace(/\s+/g, ' ').trim()).toBe(expectedSentence);
+
+    // Reduced motion
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.waitForTimeout(300);
+    h1 = await page.locator('h1').first().innerText();
+    expect(h1.replace(/\s+/g, ' ').trim()).toBe(expectedSentence);
+
+    // No-JavaScript mode
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/');
+    const noJsH1 = await noJsPage.locator('h1').first().innerText();
+    expect(noJsH1.replace(/\s+/g, ' ').trim()).toBe(expectedSentence);
+    await noJsContext.close();
   });
 
   test('F3: 3D to 2D switch (Lite toggle)', async ({ page }) => {
@@ -143,8 +184,7 @@ test.describe('Lumavane E2E Flow Suite (F1 - F31)', () => {
 
     for (const route of routes) {
       await page.goto(route);
-      const h1Count = await page.locator('h1').count();
-      expect(h1Count).toBeGreaterThanOrEqual(1);
+      await expect(page.locator('h1').first()).toBeVisible();
     }
 
     // 404 page
@@ -182,7 +222,7 @@ test.describe('Lumavane E2E Flow Suite (F1 - F31)', () => {
     });
     await page.waitForTimeout(500);
     // Page remains functional
-    const primaryCta = page.locator('[data-cta="primary"]').first();
+    const primaryCta = page.locator('[data-cta="primary"]:visible').first();
     await expect(primaryCta).toBeVisible();
   });
 
@@ -235,7 +275,11 @@ test.describe('Lumavane E2E Flow Suite (F1 - F31)', () => {
 
   test('F23: Camera smoothness & frame stability', async ({ page }) => {
     await page.goto('/');
-    await page.mouse.wheel(0, 1000);
+    try {
+      await page.mouse.wheel(0, 1000);
+    } catch {
+      await page.evaluate(() => window.scrollBy(0, 1000));
+    }
     await page.waitForTimeout(500);
     expect(await page.locator('body').isVisible()).toBe(true);
   });
@@ -274,7 +318,7 @@ test.describe('Lumavane E2E Flow Suite (F1 - F31)', () => {
   test('F27: App shell & two-tap rule', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const bookCta = page.locator('[data-cta="primary"]').first();
+    const bookCta = page.locator('[data-cta="primary"]:visible').first();
     await expect(bookCta).toBeVisible();
   });
 

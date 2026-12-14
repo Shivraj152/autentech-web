@@ -8,75 +8,102 @@ import {
   PHONE_DISPLAY,
   LOCATION,
   LOCATION_SUB,
-  WORKING_HOURS,
-  founders,
+  TAGLINE,
+  SOCIAL_LINKS,
   registrationInfo,
+  gmailUrl,
   whatsappUrl,
 } from '@/data/site';
-import { departmentList } from '@/data/departments';
-import { copy } from '@/data/copy';
-import { Mail, Phone, MapPin, MessageSquare, Download } from 'lucide-react';
-import { LinkedinIcon } from '@/components/ui/SocialIcons';
-import { setAnalyticsConsent } from '@/lib/analytics';
+import { primaryServicePillars } from '@/data/departments';
+import { Phone, MapPin, Download, Bot } from 'lucide-react';
+import {
+  InstagramIcon,
+  LinkedinIcon,
+  FacebookIcon,
+  YoutubeIcon,
+  WhatsAppBrandIcon,
+  GmailBrandIcon,
+} from '@/components/ui/SocialIcons';
+import ThemeToggle from '@/components/ui/ThemeToggle';
+import { openAiChat } from '@/components/chat/ChatLauncher';
+import { openInstallAppModal } from '@/lib/pwa';
 
 export default function Footer() {
   const handleResetConsent = () => {
     try {
+      localStorage.removeItem('autentech_consent');
       localStorage.removeItem('lumavane_consent');
       window.location.reload();
-    } catch (e) {
+    } catch {
       // ignore
     }
   };
 
-  const handleInstallClick = () => {
-    window.dispatchEvent(new CustomEvent('lumavane_scope_complete'));
-  };
-
   return (
-    <footer className="w-full bg-bg-2 border-t border-hair pt-16 pb-24 md:pb-16 text-ink-soft relative z-20">
-      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-hair">
-        {/* Brand Column */}
-        <div className="lg:col-span-2 flex flex-col gap-4">
+    <footer className="w-full bg-bg border-t border-hair pt-16 pb-24 md:pb-14 text-ink-soft relative z-20">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-hair">
+        {/* Brand Column (4 cols) */}
+        <div className="lg:col-span-4 flex flex-col gap-4">
           <Logo size="lg" />
-          <p className="text-sm text-ink-soft max-w-sm leading-relaxed">
-            {copy.meta.description}
+          <p className="text-xs font-mono text-cyan leading-relaxed">
+            &ldquo;{TAGLINE}&rdquo;
           </p>
-          <div className="flex items-center gap-3 pt-2">
-            {founders[0].linkedin && (
-              <a
-                href={founders[0].linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl border border-hair hover:border-signal/50 text-ink-soft hover:text-signal transition-colors focus-visible:outline-signal"
-                aria-label="Shivraj Singh LinkedIn Profile"
-              >
-                <LinkedinIcon className="w-4 h-4" />
-              </a>
-            )}
+          <p className="text-sm text-ink-soft max-w-sm leading-relaxed">
+            Full-service agency delivering AI Solutions, Software Development, Digital Marketing, and Creative Media &amp; Video Production under one roof.
+          </p>
+
+          {/* Social Icons: Instagram, LinkedIn, Facebook, YouTube */}
+          <div className="flex items-center gap-2.5 pt-2">
             <a
-              href={whatsappUrl()}
+              href={SOCIAL_LINKS.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 rounded-xl border border-hair hover:border-signal/50 text-[#25D366] transition-colors focus-visible:outline-signal"
-              aria-label="Chat on WhatsApp"
+              className="p-2.5 rounded-xl border border-hair bg-bg-2 hover:border-signal text-ink-soft hover:text-signal transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label="AutenTech Instagram"
             >
-              <MessageSquare className="w-4 h-4" />
+              <InstagramIcon className="w-4 h-4" />
+            </a>
+            <a
+              href={SOCIAL_LINKS.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2.5 rounded-xl border border-hair bg-bg-2 hover:border-signal text-ink-soft hover:text-signal transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label="AutenTech LinkedIn"
+            >
+              <LinkedinIcon className="w-4 h-4" />
+            </a>
+            <a
+              href={SOCIAL_LINKS.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2.5 rounded-xl border border-hair bg-bg-2 hover:border-signal text-ink-soft hover:text-signal transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label="AutenTech Facebook"
+            >
+              <FacebookIcon className="w-4 h-4" />
+            </a>
+            <a
+              href={SOCIAL_LINKS.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2.5 rounded-xl border border-hair bg-bg-2 hover:border-cyan text-ink-soft hover:text-cyan transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label="AutenTech YouTube"
+            >
+              <YoutubeIcon className="w-4 h-4" />
             </a>
           </div>
         </div>
 
-        {/* Departments Column */}
-        <div className="flex flex-col gap-3">
+        {/* Services Column (3 cols) */}
+        <div className="lg:col-span-3 flex flex-col gap-3">
           <h4 className="font-display font-semibold text-sm text-ink uppercase tracking-wider">
-            Departments
+            Services
           </h4>
-          <ul className="flex flex-col gap-2 text-sm">
-            {departmentList.map((d) => (
+          <ul className="flex flex-col gap-1 md:gap-2.5 text-sm">
+            {primaryServicePillars.map((d) => (
               <li key={d.slug}>
                 <Link
                   href={`/services/${d.slug}`}
-                  className="hover:text-signal transition-colors"
+                  className="hover:text-[#06B6D4] transition-colors inline-flex items-center min-h-[38px] md:min-h-0"
                 >
                   {d.title}
                 </Link>
@@ -85,82 +112,97 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Navigation & Company */}
-        <div className="flex flex-col gap-3">
+        {/* Links Column (2 cols) */}
+        <div className="lg:col-span-2 flex flex-col gap-3">
           <h4 className="font-display font-semibold text-sm text-ink uppercase tracking-wider">
-            Lumavane
+            Links
           </h4>
-          <ul className="flex flex-col gap-2 text-sm">
+          <ul className="flex flex-col gap-1 md:gap-2.5 text-sm">
             <li>
-              <Link href="/about" className="hover:text-signal transition-colors">
-                About Us & Founders
+              <Link href="/" className="hover:text-[#06B6D4] transition-colors inline-flex items-center min-h-[38px] md:min-h-0">
+                Home
               </Link>
             </li>
             <li>
-              <Link href="/#process" className="hover:text-signal transition-colors">
-                How We Work
+              <Link href="/#services" className="hover:text-[#06B6D4] transition-colors inline-flex items-center min-h-[38px] md:min-h-0">
+                Services
               </Link>
             </li>
             <li>
-              <Link href="/#work" className="hover:text-signal transition-colors">
-                Concept Projects
+              <Link href="/#work" className="hover:text-[#06B6D4] transition-colors inline-flex items-center min-h-[38px] md:min-h-0">
+                Portfolio
               </Link>
             </li>
             <li>
-              <Link href="/book" className="hover:text-signal transition-colors font-semibold text-signal">
-                Book Architecture Call
+              <Link href="/about" className="hover:text-[#06B6D4] transition-colors inline-flex items-center min-h-[38px] md:min-h-0">
+                About
               </Link>
             </li>
             <li>
-              <button
-                onClick={handleInstallClick}
-                className="inline-flex items-center gap-1.5 hover:text-signal transition-colors text-left"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Install Web App
-              </button>
+              <Link href="/#cta" className="hover:text-[#3B82F6] transition-colors font-semibold text-[#3B82F6] inline-flex items-center min-h-[38px] md:min-h-0">
+                Contact
+              </Link>
             </li>
           </ul>
         </div>
 
-        {/* Direct Contact */}
-        <div className="flex flex-col gap-3 text-sm">
+        {/* Direct Contact Column (3 cols) */}
+        <div className="lg:col-span-3 flex flex-col gap-3 text-sm">
           <h4 className="font-display font-semibold text-sm text-ink uppercase tracking-wider">
-            Direct Contact
+            Contact (WhatsApp &amp; Gmail)
           </h4>
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-3">
             <a
-              href={`mailto:${PUBLIC_EMAIL}`}
-              className="inline-flex items-center gap-2 hover:text-signal transition-colors"
+              href={gmailUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 hover:text-[#06B6D4] transition-colors"
             >
-              <Mail className="w-4 h-4 text-signal shrink-0" />
-              <span className="truncate">{PUBLIC_EMAIL}</span>
+              <span className="w-7 h-7 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
+                <GmailBrandIcon className="w-5 h-5" />
+              </span>
+              <span className="truncate font-medium">{PUBLIC_EMAIL}</span>
+            </a>
+            <a
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 hover:text-[#25D366] transition-colors"
+            >
+              <WhatsAppBrandIcon className="w-7 h-7 shrink-0" />
+              <span className="font-medium">WhatsApp: {PHONE_DISPLAY}</span>
             </a>
             <a
               href={`tel:${PHONE_DISPLAY.replace(/\s/g, '')}`}
-              className="inline-flex items-center gap-2 hover:text-signal transition-colors"
+              className="inline-flex items-center gap-2 hover:text-[#06B6D4] transition-colors"
             >
-              <Phone className="w-4 h-4 text-signal shrink-0" />
-              <span>{PHONE_DISPLAY}</span>
+              <Phone className="w-4 h-4 text-[#3B82F6] shrink-0" />
+              <span>Call: {PHONE_DISPLAY}</span>
             </a>
-            <div className="inline-flex items-start gap-2 text-ink-faint">
-              <MapPin className="w-4 h-4 text-signal shrink-0 mt-0.5" />
+            <div className="inline-flex items-start gap-2.5 p-2.5 rounded-xl bg-signal/10 border border-signal/25 mt-1">
+              <MapPin className="w-4 h-4 text-[#06B6D4] shrink-0 mt-0.5" />
               <div>
-                <div>{LOCATION}</div>
-                <div className="text-xs">{LOCATION_SUB}</div>
+                <div className="text-xs font-bold text-ink">
+                  Service Area: <span className="text-[#10B981]">{LOCATION}</span>
+                </div>
+                <div className="text-[11px] text-ink-soft mt-0.5">{LOCATION_SUB}</div>
               </div>
             </div>
-            <div className="text-xs text-ink-faint mt-1">
-              Working hours: {WORKING_HOURS}. Calls scheduled in all time zones.
-            </div>
+            <button
+              onClick={() => openInstallAppModal()}
+              className="inline-flex items-center gap-1.5 hover:text-[#06B6D4] transition-colors text-left text-xs pt-1"
+            >
+              <Download className="w-3.5 h-3.5 text-[#3B82F6]" />
+              <span>Install AutenTech Web App</span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Bottom Bar: Legal & Cookie Controls */}
-      <div className="max-w-6xl mx-auto px-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-faint">
+      {/* Bottom Legal & Controls */}
+      <div className="max-w-7xl mx-auto px-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-faint">
         <div>
-          © {new Date().getFullYear()} Lumavane. All rights reserved.
+          © {new Date().getFullYear()} AutenTech. All rights reserved.
           {registrationInfo.name && registrationInfo.number && (
             <span className="ml-2">
               Registered: {registrationInfo.name} ({registrationInfo.number})
@@ -168,7 +210,16 @@ export default function Footer() {
           )}
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-5">
+          <button
+            onClick={() => openAiChat()}
+            type="button"
+            className="hover:text-[#06B6D4] transition-colors inline-flex items-center gap-1.5 text-[#3B82F6] font-semibold"
+          >
+            <Bot className="w-3.5 h-3.5" />
+            <span>AI Assistant</span>
+          </button>
+          <ThemeToggle />
           <Link href="/privacy" className="hover:text-ink transition-colors">
             Privacy Policy
           </Link>
@@ -177,7 +228,7 @@ export default function Footer() {
           </Link>
           <button
             onClick={handleResetConsent}
-            className="hover:text-signal transition-colors underline"
+            className="hover:text-[#06B6D4] transition-colors underline"
           >
             Cookie Preferences
           </button>

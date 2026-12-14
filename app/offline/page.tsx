@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { copy } from '@/data/copy';
 import { PUBLIC_EMAIL, PHONE_DISPLAY, whatsappUrl } from '@/data/site';
 import { WifiOff, RotateCcw, Mail, Phone, MessageSquare } from 'lucide-react';
@@ -28,13 +29,13 @@ export default function OfflinePage() {
       </p>
 
       <div className="w-full flex flex-col gap-3">
-        <a
+        <Link
           href="/"
           className="primary-cta-btn w-full py-3.5 px-6 text-sm font-semibold flex items-center justify-center gap-2 min-h-[44px]"
         >
           <RotateCcw className="w-4 h-4" />
           <span>{copy.offline.retry}</span>
-        </a>
+        </Link>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs font-semibold">
           <a

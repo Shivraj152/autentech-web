@@ -7,7 +7,7 @@ import { motionConfig } from '@/data/motionConfig';
 import { pointerStore, scrollStore, damp, motionTelemetry } from '@/lib/motion';
 import { noiseGLSL } from './shaders/noise';
 
-export default function Hero3D() {
+export default function Hero3D({ isLight = false }: { isLight?: boolean }) {
   const pointsRef = useRef<THREE.Points>(null);
   const groupRef = useRef<THREE.Group>(null);
   const elapsedRef = useRef(0);
@@ -52,8 +52,9 @@ export default function Hero3D() {
       uTime: { value: 0 },
       uProgress: { value: 0 },
       uVelocity: { value: 0 },
-      uColorSignal: { value: new THREE.Color('#c6ff3d') },
-      uColorViolet: { value: new THREE.Color('#7b5cff') },
+      uBoost: { value: 1.5 },
+      uColorSignal: { value: new THREE.Color('#3B82F6') },
+      uColorViolet: { value: new THREE.Color('#06B6D4') },
     }),
     []
   );
@@ -78,6 +79,9 @@ export default function Hero3D() {
         mat.uniforms.uTime.value = elapsedRef.current;
         mat.uniforms.uProgress.value = progress;
         mat.uniforms.uVelocity.value = scrollStore.smoothedVelocity;
+        mat.uniforms.uColorSignal.value.set(isLight ? '#1D4ED8' : '#3B82F6');
+        mat.uniforms.uColorViolet.value.set(isLight ? '#0284C7' : '#06B6D4');
+        mat.uniforms.uBoost.value = isLight ? 0.88 : 1.5;
       }
     }
 
@@ -163,6 +167,7 @@ export default function Hero3D() {
           fragmentShader={/* glsl */ `
             uniform vec3 uColorSignal;
             uniform vec3 uColorViolet;
+            uniform float uBoost;
             varying vec3 vPos;
             varying float vColorMix;
 
@@ -173,7 +178,7 @@ export default function Hero3D() {
               float soft = smoothstep(0.5, 0.0, dist);
               vec3 col = mix(uColorSignal, uColorViolet, vColorMix);
 
-              gl_FragColor = vec4(col * 1.5, soft * 0.85);
+              gl_FragColor = vec4(col * uBoost, soft * 0.9);
             }
           `}
         />

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect, useState, useRef } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import CameraRig from './CameraRig';
@@ -13,17 +13,56 @@ import TerminalPanel from './TerminalPanel';
 import ServerRack from './ServerRack';
 import DataBars from './DataBars';
 import LatticeGrid from './LatticeGrid';
+import MediaViewport3D from './MediaViewport3D';
 import CtaRing from './CtaRing';
-import { scrollStore } from '@/lib/motion';
 
 interface SceneProps {
   onFallback?: (reason: string) => void;
 }
 
+function AdaptivePerformanceGuard({ onDropBloom }: { onDropBloom: () => void }) {
+  const slowFrames = useRef(0);
+  useFrame((_, delta) => {
+    // If consecutive frames drop below 24fps (delta > 42ms), gracefully drop Bloom
+    if (delta > 0.042) {
+      slowFrames.current += 1;
+      if (slowFrames.current > 12) {
+        onDropBloom();
+      }
+    } else {
+      slowFrames.current = Math.max(0, slowFrames.current - 1);
+    }
+  });
+  return null;
+}
+
 export default function Scene({ onFallback }: SceneProps) {
   const [bloomEnabled, setBloomEnabled] = useState(true);
-  const [dpr, setDpr] = useState<number>(1.5);
+  const [isLight, setIsLight] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobileViewport(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile, { passive: true });
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsLight(document.documentElement.getAttribute('data-theme') === 'light');
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   // WebGL context loss recovery (§16.3)
   useEffect(() => {
@@ -55,11 +94,12 @@ export default function Scene({ onFallback }: SceneProps) {
 
   return (
     <div
+      id="webgl-scene"
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
       aria-hidden="true"
     >
       <Canvas
-        dpr={dpr}
+        dpr={isMobileViewport ? [1, 1] : [1, 1.2]}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
@@ -73,30 +113,39 @@ export default function Scene({ onFallback }: SceneProps) {
         }}
       >
         <CameraRig />
+        <AdaptivePerformanceGuard onDropBloom={() => setBloomEnabled(false)} />
+
+        {isLight && <fog attach="fog" args={['#eef4fc', 36, 165]} />}
 
         {/* Lighting (§8.2: max 3 lights, NO shadows) */}
-        <ambientLight intensity={0.4} />
-        <directionalLight position={[10, 15, 10]} intensity={1.2} color="#ffffff" />
-        <pointLight position={[0, -5, -30]} intensity={2.0} color="#7b5cff" distance={40} />
+        <ambientLight intensity={isLight ? 0.85 : 0.4} />
+        <directionalLight position={[10, 15, 10]} intensity={isLight ? 1.35 : 1.2} color="#ffffff" />
+        <pointLight
+          position={[0, -5, -30]}
+          intensity={isLight ? 2.4 : 2.0}
+          color={isLight ? '#1D4ED8' : '#3B82F6'}
+          distance={45}
+        />
 
         <Suspense fallback={null}>
-          <SignalThread />
-          <HandoffParticles />
-          <Hero3D />
-          <NeuralNet />
+          <SignalThread isLight={isLight} />
+          <HandoffParticles isLight={isLight} />
+          <Hero3D isLight={isLight} />
+          <NeuralNet isLight={isLight} />
           <TerminalPanel />
-          <ServerRack />
-          <DataBars />
-          <LatticeGrid />
-          <CtaRing />
+          <ServerRack isLight={isLight} />
+          <DataBars isLight={isLight} />
+          <LatticeGrid isLight={isLight} />
+          <MediaViewport3D isLight={isLight} />
+          <CtaRing isLight={isLight} />
 
-          {/* Postprocessing (§8.2: 1 EffectComposer, Bloom only, multisampling=0) */}
-          {bloomEnabled && (
+          {/* Optimized Postprocessing (skip heavy Bloom on mobile GPUs & light mode) */}
+          {bloomEnabled && !isLight && !isMobileViewport && (
             <EffectComposer multisampling={0}>
               <Bloom
-                luminanceThreshold={0.25}
-                luminanceSmoothing={0.9}
-                intensity={1.1}
+                luminanceThreshold={0.45}
+                luminanceSmoothing={0.7}
+                intensity={0.65}
                 mipmapBlur
               />
             </EffectComposer>

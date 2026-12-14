@@ -19,9 +19,9 @@ export default async function Image({
 
   return new ImageResponse(
     renderOgLayout({
-      title: dept ? `${dept.title} Services` : 'Lumavane Department',
+      title: dept ? `${dept.title} Services` : 'AutenTech Department',
       subtext: dept ? dept.tagline : 'Enterprise Software & AI Engineering',
-      badge: dept ? `Lumavane · ${dept.title}` : 'Lumavane Services',
+      badge: dept ? `AutenTech · ${dept.title}` : 'AutenTech Services',
     }),
     { ...size }
   );

@@ -15,16 +15,18 @@ export interface AnalyticsEvents {
   calendar_loaded: Record<string, never>;
   calendar_fallback_shown: Record<string, never>;
   lite_mode_toggle: { on: boolean };
+  theme_toggle: { theme: 'dark' | 'light' };
   webgl_fallback: { reason: 'unsupported' | 'context_lost' | 'low_fps' | 'slow_network' | 'load_timeout' | string };
   faq_open: { question_id: string };
   page_feedback: { path: string; helpful: boolean };
   demo_play: { project_id: string };
   demo_replay: { project_id: string };
-  app_tab: { tab: 'home' | 'services' | 'work' | 'book' };
-  chat_open: { location: 'launcher' | 'app-top-bar' };
+  app_tab: { tab: 'home' | 'services' | 'work' | 'contact' | 'book' };
+  chat_open: { location: 'launcher' | 'app-top-bar' | 'navbar' | 'global_event' };
   chat_handoff_book: Record<string, never>;
   chat_message_sent: { index: number };
   pwa_prompt_shown: { platform: 'android' | 'ios' | 'desktop' };
+  pwa_manual_open: { platform: 'android' | 'ios' | 'desktop' };
   pwa_prompt_accepted: { platform: 'android' | 'ios' | 'desktop' };
   pwa_prompt_dismissed: { platform: 'android' | 'ios' | 'desktop' };
   pwa_installed: { platform: 'android' | 'ios' | 'desktop' };
@@ -33,8 +35,8 @@ export interface AnalyticsEvents {
 export function hasAnalyticsConsent(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    return localStorage.getItem('lumavane_consent') === 'accepted';
-  } catch (e) {
+    return (localStorage.getItem('autentech_consent') || localStorage.getItem('lumavane_consent')) === 'accepted';
+  } catch {
     return false;
   }
 }
@@ -42,11 +44,11 @@ export function hasAnalyticsConsent(): boolean {
 export function setAnalyticsConsent(accepted: boolean): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem('lumavane_consent', accepted ? 'accepted' : 'declined');
+    localStorage.setItem('autentech_consent', accepted ? 'accepted' : 'declined');
     if (accepted && typeof (window as unknown as { loadGA?: () => void }).loadGA === 'function') {
       (window as unknown as { loadGA: () => void }).loadGA();
     }
-  } catch (e) {
+  } catch {
     // Ignore storage errors
   }
 }
@@ -74,11 +76,11 @@ export function track<E extends keyof AnalyticsEvents>(
 
     // 3. Dispatch local event for testing / debug hooks
     window.dispatchEvent(
-      new CustomEvent('lumavane_analytics', {
+      new CustomEvent('autentech_analytics', {
         detail: { event, props },
       })
     );
-  } catch (err) {
+  } catch {
     // Never throw or block UI per §23.2
   }
 }

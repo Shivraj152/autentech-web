@@ -27,6 +27,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     };
 
     checkStandalone();
+    try {
+      const saved = localStorage.getItem('autentech_theme') || localStorage.getItem('lumavane_theme');
+      if (saved === 'light' || saved === 'dark') {
+        setTheme(saved);
+      }
+    } catch {}
     window.addEventListener('resize', checkStandalone);
     return () => window.removeEventListener('resize', checkStandalone);
   }, []);
@@ -36,8 +42,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     setTheme(next);
     setHtmlTheme(next);
     try {
-      localStorage.setItem('lumavane_theme', next);
-    } catch (e) {
+      localStorage.setItem('autentech_theme', next);
+    } catch {
       // ignore
     }
   };

@@ -15,7 +15,7 @@ export default function QuickPicker() {
   return (
     <section
       id="picker"
-      className="scene-container relative py-20 px-6 max-w-6xl mx-auto z-10 flex flex-col justify-center min-h-[60vh]"
+      className="scene-container relative py-20 px-6 max-w-6xl mx-auto z-10 flex flex-col justify-center min-h-[60vh] border-t border-hair"
     >
       <div className="text-center max-w-2xl mx-auto mb-10 flex flex-col gap-3">
         <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">

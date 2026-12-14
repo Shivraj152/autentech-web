@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getVisibleCaseStudies, caseStudies } from '@/data/caseStudies';
-import { ArrowRight, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { gmailUrl, whatsappUrl } from '@/data/site';
+import { ChevronRight, MessageCircle, Mail } from 'lucide-react';
 import PageFeedback from '@/components/ui/PageFeedback';
 
 interface Props {
@@ -85,14 +86,27 @@ export default async function CaseStudyPage({ params }: Props) {
         <h3 className="font-display text-2xl font-bold text-ink">
           Ready to achieve similar results for your business?
         </h3>
-        <Link
-          href="/book"
-          data-cta="primary"
-          className="primary-cta-btn px-8 py-3.5 text-sm font-semibold inline-flex items-center gap-2 min-h-[44px]"
-        >
-          <span>Book a Free Architecture Call</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <a
+            href={whatsappUrl(`Hi AutenTech, I'd like to discuss a project similar to "${study.title}".`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cta="primary"
+            className="px-7 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-sm font-bold inline-flex items-center gap-2 min-h-[44px] transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 fill-slate-950" />
+            <span>Chat on WhatsApp</span>
+          </a>
+          <a
+            href={gmailUrl(`Case Study Inquiry: ${study.title}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="primary-cta-btn px-7 py-3.5 text-sm font-semibold inline-flex items-center gap-2 min-h-[44px]"
+          >
+            <Mail className="w-4 h-4" />
+            <span>Email via Gmail</span>
+          </a>
+        </div>
       </div>
 
       <PageFeedback />

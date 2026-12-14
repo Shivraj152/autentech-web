@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { RotateCcw, Home } from 'lucide-react';
 
 export default function Error({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };

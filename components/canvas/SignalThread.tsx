@@ -3,18 +3,18 @@
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { OBJECT_POSITIONS, DIR_SIGN } from '@/data/cameraPath';
+import { DIR_SIGN } from '@/data/cameraPath';
 import { scrollStore, damp } from '@/lib/motion';
 
-export default function SignalThread() {
+export default function SignalThread({ isLight = false }: { isLight?: boolean }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
   // Build the continuous organic Catmull-Rom spline through all scene objects
-  const { geometry, curve } = useMemo(() => {
+  const { geometry } = useMemo(() => {
     const controlPoints = [
       new THREE.Vector3(0, 0, 0), // hero ring
-      new THREE.Vector3(1.8 * DIR_SIGN, 0.8, -15), // picker transition
+      new THREE.Vector3(1.8 * DIR_SIGN, 0.8, -15),
       new THREE.Vector3(0, 0, -30), // neural net
       new THREE.Vector3(3 * DIR_SIGN, 1.2, -45),
       new THREE.Vector3(6 * DIR_SIGN, 0, -60), // terminal panel
@@ -23,10 +23,12 @@ export default function SignalThread() {
       new THREE.Vector3(0, 1.5, -105),
       new THREE.Vector3(6 * DIR_SIGN, 0, -120), // data bars
       new THREE.Vector3(3 * DIR_SIGN, -1.0, -135),
-      new THREE.Vector3(0, 0, -150), // lattice
-      new THREE.Vector3(1.2 * DIR_SIGN, 0.5, -170), // process tunnel
-      new THREE.Vector3(-1.0 * DIR_SIGN, -0.4, -185), // work / proof
-      new THREE.Vector3(0, 0, -210), // cta ring
+      new THREE.Vector3(0, 0, -150), // creative media viewport
+      new THREE.Vector3(-3 * DIR_SIGN, 1.0, -165),
+      new THREE.Vector3(-6 * DIR_SIGN, 0, -180), // lattice globe
+      new THREE.Vector3(1.2 * DIR_SIGN, 0.5, -205), // process tunnel
+      new THREE.Vector3(-1.0 * DIR_SIGN, -0.4, -220), // work / social showcase
+      new THREE.Vector3(0, 0, -240), // cta ring
     ];
 
     const catmullRom = new THREE.CatmullRomCurve3(controlPoints, false, 'centripetal', 0.5);
@@ -46,7 +48,7 @@ export default function SignalThread() {
     for (let i = 0; i < count; i++) {
       // Approximate curve progress by z-position along bounding box
       const z = pos.getZ(i);
-      const u = THREE.MathUtils.clamp((0 - z) / 210, 0, 1);
+      const u = THREE.MathUtils.clamp((0 - z) / 240, 0, 1);
       uCoords[i] = u;
     }
 
@@ -58,8 +60,10 @@ export default function SignalThread() {
     () => ({
       uTime: { value: 0 },
       uProgress: { value: 0 },
-      uColorSignal: { value: new THREE.Color('#c6ff3d') },
-      uColorDim: { value: new THREE.Color('#38e1ff') },
+      uGain: { value: 1.2 },
+      uMinAlpha: { value: 0.15 },
+      uColorSignal: { value: new THREE.Color('#3B82F6') },
+      uColorDim: { value: new THREE.Color('#06B6D4') },
     }),
     []
   );
@@ -75,6 +79,10 @@ export default function SignalThread() {
         8,
         delta
       );
+      materialRef.current.uniforms.uColorSignal.value.set(isLight ? '#1D4ED8' : '#3B82F6');
+      materialRef.current.uniforms.uColorDim.value.set(isLight ? '#0284C7' : '#06B6D4');
+      materialRef.current.uniforms.uGain.value = isLight ? 0.92 : 1.2;
+      materialRef.current.uniforms.uMinAlpha.value = isLight ? 0.55 : 0.15;
     }
   });
 
@@ -111,6 +119,8 @@ export default function SignalThread() {
           varying vec3 vViewPos;
           uniform float uTime;
           uniform float uProgress;
+          uniform float uGain;
+          uniform float uMinAlpha;
           uniform vec3 uColorSignal;
           uniform vec3 uColorDim;
 
@@ -130,9 +140,9 @@ export default function SignalThread() {
             float fresnel = pow(1.0 - max(0.0, dot(N, V)), 2.0);
 
             vec3 baseColor = mix(uColorDim, uColorSignal, trail + pulse);
-            float alpha = clamp(trail * 0.9 + pulse * 0.6 + fresnel * 0.4 + 0.15, 0.0, 1.0);
+            float alpha = clamp(trail * 0.9 + pulse * 0.6 + fresnel * 0.4 + uMinAlpha, 0.0, 1.0);
 
-            gl_FragColor = vec4(baseColor * (1.2 + pulse * 1.5), alpha);
+            gl_FragColor = vec4(baseColor * (uGain + pulse * uGain), alpha);
           }
         `}
       />

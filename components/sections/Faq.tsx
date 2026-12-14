@@ -16,7 +16,7 @@ export default function Faq() {
   return (
     <section
       id="faq"
-      className="scene-container relative min-h-[60vh] py-20 px-6 max-w-4xl mx-auto z-10 flex flex-col justify-center"
+      className="scene-container relative min-h-[60vh] py-20 px-6 max-w-4xl mx-auto z-10 flex flex-col justify-center border-t border-hair"
     >
       <div className="text-center max-w-xl mx-auto mb-12 flex flex-col items-center gap-3">
         <div className="p-2.5 rounded-full bg-signal/15 text-signal">

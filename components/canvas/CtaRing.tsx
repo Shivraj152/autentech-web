@@ -6,7 +6,13 @@ import * as THREE from 'three';
 import { motionConfig } from '@/data/motionConfig';
 import { pointerStore, damp, motionTelemetry } from '@/lib/motion';
 
-export default function CtaRing({ isVisible = true }: { isVisible?: boolean }) {
+export default function CtaRing({
+  isVisible = true,
+  isLight = false,
+}: {
+  isVisible?: boolean;
+  isLight?: boolean;
+}) {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
   const elapsedRef = useRef(0);
@@ -16,8 +22,9 @@ export default function CtaRing({ isVisible = true }: { isVisible?: boolean }) {
     () => ({
       uTime: { value: 0 },
       uProgress: { value: 0 },
-      uColorSignal: { value: new THREE.Color('#c6ff3d') },
-      uColorViolet: { value: new THREE.Color('#7b5cff') },
+      uBoost: { value: 1.8 },
+      uColorSignal: { value: new THREE.Color('#3B82F6') },
+      uColorViolet: { value: new THREE.Color('#06B6D4') },
     }),
     []
   );
@@ -41,6 +48,9 @@ export default function CtaRing({ isVisible = true }: { isVisible?: boolean }) {
       if (mat.uniforms) {
         mat.uniforms.uTime.value = elapsedRef.current;
         mat.uniforms.uProgress.value = progress;
+        mat.uniforms.uColorSignal.value.set(isLight ? '#1D4ED8' : '#3B82F6');
+        mat.uniforms.uColorViolet.value.set(isLight ? '#0284C7' : '#06B6D4');
+        mat.uniforms.uBoost.value = isLight ? 0.95 : 1.8;
       }
     }
 
@@ -70,7 +80,7 @@ export default function CtaRing({ isVisible = true }: { isVisible?: boolean }) {
   });
 
   return (
-    <group ref={groupRef} position={[0, 0, -210]} visible={isVisible}>
+    <group ref={groupRef} position={[0, 0, -240]} visible={isVisible}>
       <mesh ref={meshRef}>
         <torusGeometry args={[2.5, 0.12, 16, 100]} />
         <shaderMaterial
@@ -98,6 +108,7 @@ export default function CtaRing({ isVisible = true }: { isVisible?: boolean }) {
           fragmentShader={/* glsl */ `
             uniform float uTime;
             uniform float uProgress;
+            uniform float uBoost;
             uniform vec3 uColorSignal;
             uniform vec3 uColorViolet;
             varying vec2 vUv;
@@ -110,7 +121,7 @@ export default function CtaRing({ isVisible = true }: { isVisible?: boolean }) {
               float pulse = sin(vUv.x * 20.0 - uTime * 4.0) * 0.5 + 0.5;
               vec3 col = mix(uColorSignal, uColorViolet, pulse * 0.4);
 
-              gl_FragColor = vec4(col * 1.8, 0.95);
+              gl_FragColor = vec4(col * uBoost, 0.95);
             }
           `}
         />

@@ -1,19 +1,21 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { departments, departmentList } from '@/data/departments';
 import { copy } from '@/data/copy';
-import { SITE_NAME, PUBLIC_EMAIL, PHONE_DISPLAY, whatsappUrl } from '@/data/site';
+import { SITE_NAME, PUBLIC_EMAIL, PHONE_DISPLAY, whatsappUrl, gmailUrl } from '@/data/site';
 import PageFeedback from '@/components/ui/PageFeedback';
+import CreativeMediaShowcase from '@/components/media/CreativeMediaShowcase';
+import ServiceCapabilitiesGrid from '@/components/sections/ServiceCapabilitiesGrid';
 import {
   ArrowRight,
   ChevronRight,
   CheckCircle2,
   HelpCircle,
   Layers,
-  Sparkles,
   MessageSquare,
+  Mail,
 } from 'lucide-react';
 
 interface Props {
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${dept.title} Services`,
-    description: `${dept.tagline} Book a free architecture call with Lumavane.`,
+    description: `${dept.tagline} Contact AutenTech directly on WhatsApp or Gmail.`,
     openGraph: {
       title: `${dept.title} | ${SITE_NAME}`,
       description: dept.tagline,
@@ -47,7 +49,7 @@ export default async function ServicePage({ params }: Props) {
     notFound();
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lumavane.com';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://autentech.com';
 
   // Global FAQ subset for service page (cost, timeline, support per §13.1 & §24.2)
   const globalFaqSubset = copy.faq.items.slice(0, 3);
@@ -144,7 +146,7 @@ export default async function ServicePage({ params }: Props) {
       {/* 1. Header & Unique Intro (§24.2) */}
       <div className="flex flex-col gap-5 max-w-3xl">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-signal/15 border border-signal/30 text-xs font-mono font-semibold text-signal uppercase tracking-wider w-fit">
-          <Sparkles className="w-3.5 h-3.5" />
+          <span className="w-1.5 h-1.5 rounded-full bg-signal" />
           <span>Department Services</span>
         </div>
         <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-ink">
@@ -158,43 +160,39 @@ export default async function ServicePage({ params }: Props) {
         </p>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-          <Link
-            href={`/book?department=${dept.slug}`}
-            data-cta="primary"
-            className="primary-cta-btn px-6 py-3 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 min-h-[44px]"
-          >
-            <span>Talk about {dept.title}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
           <a
-            href={whatsappUrl(`Hi Lumavane, I'd like to discuss ${dept.title} for my project.`)}
+            href={whatsappUrl(`Hi AutenTech, I'd like to discuss ${dept.title} for my project.`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-6 py-3 rounded-xl border border-hair hover:border-signal/50 bg-glass text-xs sm:text-sm font-semibold text-ink inline-flex items-center justify-center gap-2 transition-all min-h-[44px]"
+            data-cta="primary"
+            className="px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 min-h-[44px] transition-colors"
           >
-            <MessageSquare className="w-4 h-4 text-[#25D366]" />
-            <span>Chat on WhatsApp</span>
+            <MessageSquare className="w-4 h-4 fill-slate-950" />
+            <span>WhatsApp ({PHONE_DISPLAY})</span>
+          </a>
+          <a
+            href={gmailUrl(`${dept.title} Inquiry - AutenTech`, `Hi AutenTech,\n\nI'd like to discuss ${dept.title} for my project.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="primary-cta-btn px-6 py-3 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 min-h-[44px]"
+          >
+            <Mail className="w-4 h-4" />
+            <span>Gmail ({PUBLIC_EMAIL})</span>
           </a>
         </div>
       </div>
 
-      {/* 2. "What we can help with": Service Cards (§13.1, §24.2) */}
-      <div className="flex flex-col gap-6">
-        <h2 className="font-display text-2xl font-bold text-ink">
-          What We Can Help With
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {dept.services.map((s, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-2xl glass-panel border-hair flex flex-col gap-1.5"
-            >
-              <h3 className="text-sm font-semibold text-ink">{s.name}</h3>
-              <p className="text-xs text-ink-soft leading-relaxed">{s.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Dedicated Interactive Media Showcase for Creative Media Department */}
+      {dept.slug === 'creative-media' && (
+        <section className="w-full">
+          <CreativeMediaShowcase />
+        </section>
+      )}
+
+      {/* 2. "What we can help with": Interactive Service Cards */}
+      <Suspense fallback={null}>
+        <ServiceCapabilitiesGrid services={dept.services} deptTitle={dept.title} />
+      </Suspense>
 
       {/* 3. "Is this right for you?": 3 Lines (§24.2) */}
       <div className="p-8 rounded-3xl bg-bg-2 border border-hair flex flex-col gap-4">
@@ -214,7 +212,7 @@ export default async function ServicePage({ params }: Props) {
       {/* 4. "How we'd start": 5 Process Steps (§13.1) */}
       <div className="flex flex-col gap-6">
         <h2 className="font-display text-2xl font-bold text-ink">
-          How We'd Start
+          How We&apos;d Start
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3.5">
           {copy.process.steps.map((st) => (

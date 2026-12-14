@@ -3,7 +3,6 @@
 import React from 'react';
 
 export default function GlobalError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -19,7 +18,7 @@ export default function GlobalError({
           </p>
           <button
             onClick={() => reset()}
-            className="px-6 py-3 rounded-xl bg-[#c6ff3d] text-[#05060a] font-semibold text-sm min-h-[44px]"
+            className="px-6 py-3 rounded-xl bg-[#3B82F6] text-white font-semibold text-sm min-h-[44px]"
           >
             Reload application
           </button>

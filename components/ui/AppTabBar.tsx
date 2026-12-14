@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { track } from '@/lib/analytics';
 import { scrollToScene } from '@/lib/scroll';
-import { Home, Layers, Briefcase, CalendarCheck } from 'lucide-react';
+import { Home, Layers, Briefcase, MessageCircle } from 'lucide-react';
 import MegaMenu from './MegaMenu';
 
 export default function AppTabBar() {
@@ -13,7 +13,7 @@ export default function AppTabBar() {
   const isHome = pathname === '/';
   const [servicesSheetOpen, setServicesSheetOpen] = useState(false);
 
-  const handleTabClick = (tab: 'home' | 'services' | 'work' | 'book') => {
+  const handleTabClick = (tab: 'home' | 'services' | 'work' | 'contact') => {
     track('app_tab', { tab });
     if (tab === 'services') {
       setServicesSheetOpen(true);
@@ -83,21 +83,16 @@ export default function AppTabBar() {
         </Link>
 
         <Link
-          href="/book"
+          href={isHome ? '#cta' : '/#cta'}
           onClick={() => {
-            track('cta_click', { location: 'app-tab-bar', label: 'Book' });
-            handleTabClick('book');
+            track('cta_click', { location: 'app-tab-bar', label: 'Contact' });
+            handleTabClick('contact');
           }}
           data-cta="primary"
-          className={`flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] py-1 px-3 rounded-xl text-[11px] font-semibold transition-all ${
-            pathname === '/book'
-              ? 'bg-signal text-bg shadow-[0_0_12px_rgba(198,255,61,0.4)]'
-              : 'text-signal hover:bg-signal/15'
-          }`}
-          aria-current={pathname === '/book' ? 'page' : undefined}
+          className="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] py-1 px-3 rounded-xl text-[11px] font-semibold text-signal hover:bg-signal/15 transition-all"
         >
-          <CalendarCheck className="w-5 h-5" />
-          <span>Book</span>
+          <MessageCircle className="w-5 h-5" />
+          <span>Contact</span>
         </Link>
       </nav>
     </>

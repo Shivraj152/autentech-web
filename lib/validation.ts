@@ -94,10 +94,11 @@ export const chatSchema = z.object({
     .array(
       z.object({
         role: z.enum(['user', 'assistant']),
-        content: z.string().min(1).max(500),
+        content: z.string().min(1).max(8000),
       })
     )
-    .max(12),
+    .min(1, 'Messages cannot be empty')
+    .max(24),
   honeypot: z.string().max(0, 'Spam detected').optional(),
 });
 

@@ -1,154 +1,147 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { getVisibleMetrics } from '@/data/metrics';
-import { getVisibleClients } from '@/data/clients';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { getVisibleTestimonials } from '@/data/testimonials';
-import { getVisibleCaseStudies } from '@/data/caseStudies';
-import { copy } from '@/data/copy';
-import CountUp from '../ui/CountUp';
-import { ShieldCheck, ArrowRight, Star } from 'lucide-react';
+import Avatar from '@/components/ui/Avatar';
+import { ChevronLeft, ChevronRight, Star, Quote, Sparkles } from 'lucide-react';
 
 export default function ProofWall() {
-  const metrics = getVisibleMetrics();
-  const clients = getVisibleClients();
   const testimonials = getVisibleTestimonials();
-  const caseStudies = getVisibleCaseStudies();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused || testimonials.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % testimonials.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [isPaused, testimonials.length]);
+
+  const prev = () => {
+    setActiveIndex((current) => (current === 0 ? testimonials.length - 1 : current - 1));
+  };
+
+  const next = () => {
+    setActiveIndex((current) => (current + 1) % testimonials.length);
+  };
+
+  const current = testimonials[activeIndex];
 
   return (
     <section
       id="testimonials"
-      className="scene-container relative min-h-[100vh] py-20 px-6 max-w-6xl mx-auto z-10 flex flex-col justify-center gap-14"
+      className="relative py-24 px-6 max-w-6xl mx-auto z-10 scroll-mt-20"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="max-w-2xl flex flex-col gap-2">
-        <span className="text-xs font-mono font-bold text-signal uppercase tracking-widest">
-          Proof & Transparency
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          {copy.proof.heading}
-        </h2>
-        <p className="text-sm sm:text-base text-ink-soft">
-          {copy.proof.sub}
-        </p>
-      </div>
-
-      {/* Layer 1: Metrics CountUp OR Commitments Row (§5.7) */}
-      <div className="p-8 rounded-3xl glass-panel border-hair shadow-2">
-        {metrics.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {metrics.map((m) => (
-              <div key={m.id} className="flex flex-col gap-1">
-                <div className="text-4xl sm:text-5xl font-bold text-signal">
-                  <CountUp value={m.value} suffix={m.suffix} />
-                </div>
-                <div className="text-sm font-semibold text-ink">{m.label}</div>
-                <div className="text-[11px] text-ink-faint">Source: {m.source}</div>
-              </div>
-            ))}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="max-w-2xl flex flex-col gap-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#06B6D4]/10 border border-[#06B6D4]/30 text-xs font-mono font-semibold text-[#06B6D4] uppercase tracking-wider w-fit">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Client Testimonials</span>
           </div>
-        ) : (
-          <div className="flex flex-col gap-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-              {copy.proof.commitments.map((c, i) => (
-                <div key={i} className="flex flex-col gap-1">
-                  <div className="font-display text-4xl sm:text-5xl font-bold text-signal">
-                    {c.value}
-                  </div>
-                  <div className="text-sm font-semibold text-ink leading-snug">
-                    {c.caption}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="text-xs text-ink-faint border-t border-hair/50 pt-4 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-signal shrink-0" />
-              <span>{copy.proof.honestNote}</span>
-            </div>
+          <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink">
+            Trusted by Growth-Focused Teams
+          </h2>
+          <p className="text-sm sm:text-base text-ink-soft">
+            How founders and marketing leaders partner with Lumavane across software, AI, and creative media.
+          </p>
+        </div>
+
+        {/* Slider Navigation */}
+        {testimonials.length > 1 && (
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={prev}
+              className="p-3 rounded-full border border-white/10 bg-[#111827] hover:border-[#3B82F6] text-ink-soft hover:text-ink transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label="Previous testimonial"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <span className="text-xs font-mono text-ink-faint px-2">
+              0{activeIndex + 1} / 0{testimonials.length}
+            </span>
+            <button
+              onClick={next}
+              className="p-3 rounded-full border border-white/10 bg-[#111827] hover:border-[#3B82F6] text-ink-soft hover:text-ink transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label="Next testimonial"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
         )}
       </div>
 
-      {/* Layer 2: Client Logos (ONLY if >= 3 consented clients §5.7) */}
-      {clients.length >= 3 && (
-        <div className="flex flex-col gap-4">
-          <span className="text-xs font-mono font-medium text-ink-faint uppercase">
-            {copy.proof.clientsLabel}
-          </span>
-          <div className="flex flex-wrap items-center gap-8 py-4 opacity-70">
-            {clients.map((client, i) => (
-              <span key={i} className="font-display font-semibold text-lg text-ink">
-                {client.name}
-              </span>
-            ))}
-          </div>
+      {/* Modern Slider Card */}
+      {current && (
+        <div className="relative p-7 sm:p-12 rounded-3xl glass-panel border border-white/12 bg-[#111827]/80 shadow-3 overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#3B82F6]/10 blur-3xl pointer-events-none" />
+          <Quote className="w-10 h-10 text-[#3B82F6]/30 mb-6" />
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col gap-8"
+            >
+              {/* Star Rating */}
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-1" aria-label={`${current.rating || 5} out of 5 stars`}>
+                  {Array.from({ length: current.rating || 5 }).map((_, i) => (
+                    <Star key={i} className="w-4 h-4 text-amber-400 fill-amber-400" />
+                  ))}
+                </div>
+                {current.metric && (
+                  <span className="px-3 py-1 rounded-full bg-[#06B6D4]/10 border border-[#06B6D4]/30 text-xs font-mono font-semibold text-[#06B6D4]">
+                    {current.metric.label}: {current.metric.value}
+                  </span>
+                )}
+              </div>
+
+              {/* Feedback Quote */}
+              <blockquote className="font-display text-lg sm:text-2xl font-medium text-ink leading-relaxed">
+                &ldquo;{current.quote}&rdquo;
+              </blockquote>
+
+              {/* Client Profile Row */}
+              <div className="flex items-center justify-between flex-wrap gap-4 pt-6 border-t border-white/10">
+                <div className="flex items-center gap-4">
+                  <Avatar name={current.name} photo={current.avatar} size={52} />
+                  <div>
+                    <div className="font-display font-bold text-base text-ink">
+                      {current.name}
+                    </div>
+                    <div className="text-xs sm:text-sm text-ink-soft">
+                      {current.role} · <span className="text-[#06B6D4] font-medium">{current.company}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pagination Dots */}
+                <div className="flex items-center gap-2">
+                  {testimonials.map((t, idx) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={`View testimonial from ${t.name}`}
+                      className={`h-2 rounded-full transition-all ${
+                        idx === activeIndex
+                          ? 'w-7 bg-gradient-to-r from-[#3B82F6] to-[#06B6D4]'
+                          : 'w-2 bg-white/20 hover:bg-white/40'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       )}
-
-      {/* Layer 3: Testimonials / Empty State Card (§5.7, §13) */}
-      <div className="flex flex-col gap-6">
-        <h3 className="font-display text-2xl font-bold text-ink">
-          {copy.testimonials.heading}
-        </h3>
-
-        {testimonials.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {testimonials.map((t) => (
-              <div key={t.id} className="p-6 rounded-2xl glass-panel border-hair flex flex-col justify-between gap-4">
-                <p className="text-xs sm:text-sm text-ink-soft leading-relaxed italic">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div>
-                  <div className="font-semibold text-xs text-ink">{t.name}</div>
-                  <div className="text-[11px] text-ink-faint">{t.role}, {t.company}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="p-8 rounded-3xl bg-bg-2 border border-hair text-center max-w-xl mx-auto flex flex-col items-center gap-4">
-            <div className="p-3 rounded-full bg-signal/15 text-signal">
-              <Star className="w-6 h-6" />
-            </div>
-            <h4 className="font-display font-bold text-lg text-ink">
-              {copy.testimonials.emptyState.title}
-            </h4>
-            <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">
-              {copy.testimonials.emptyState.body}
-            </p>
-            <Link
-              href="/book"
-              data-cta="primary"
-              className="primary-cta-btn px-6 py-2.5 text-xs font-semibold inline-flex items-center gap-2 min-h-[44px]"
-            >
-              <span>{copy.testimonials.emptyState.button}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        )}
-
-        {/* Case Studies if available (§5.7) */}
-        {caseStudies.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6">
-            {caseStudies.map((cs) => (
-              <Link
-                key={cs.slug}
-                href={`/work/${cs.slug}`}
-                className="p-6 rounded-2xl glass-panel glass-panel-hover flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <span className="text-xs font-mono text-signal uppercase">{cs.client}</span>
-                  <h4 className="font-display font-bold text-lg text-ink mt-1">{cs.title}</h4>
-                  <p className="text-xs text-ink-soft line-clamp-2 mt-2">{cs.result}</p>
-                </div>
-                <span className="text-xs font-semibold text-signal inline-flex items-center gap-1 mt-2">
-                  {copy.proof.caseStudyLink} <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
     </section>
   );
 }

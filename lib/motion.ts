@@ -86,6 +86,28 @@ export const scrollStore = {
   lastProgress: 0,
 };
 
+if (typeof window !== 'undefined') {
+  const syncNativeScroll = () => {
+    // Let Lenis drive sub-pixel scrollStore.progress when active to prevent quantized jumps
+    if ((window as unknown as { __autentechLenisActive?: boolean }).__autentechLenisActive) {
+      return;
+    }
+    const docEl = document.documentElement;
+    const max = docEl.scrollHeight - window.innerHeight;
+    if (max > 0) {
+      scrollStore.progress = Math.min(1, Math.max(0, window.scrollY / max));
+    }
+  };
+
+  window.addEventListener('scroll', syncNativeScroll, { passive: true });
+  // Initial sync on load
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    syncNativeScroll();
+  } else {
+    window.addEventListener('DOMContentLoaded', syncNativeScroll, { once: true });
+  }
+}
+
 export function updateScrollVelocity(dt: number) {
   scrollStore.smoothedVelocity = damp(
     scrollStore.smoothedVelocity,
@@ -114,6 +136,6 @@ export const motionTelemetry: MotionTelemetry = {
   sceneFormedState: {},
 };
 
-if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_E2E === '1') {
+if (typeof window !== 'undefined') {
   (window as unknown as { __motion: MotionTelemetry }).__motion = motionTelemetry;
 }

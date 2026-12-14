@@ -1,15 +1,66 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
 import { copy } from '@/data/copy';
 import { track } from '@/lib/analytics';
-import { whatsappUrl, PUBLIC_EMAIL, PHONE_DISPLAY } from '@/data/site';
-import { X, Send, Bot, RefreshCw, Calendar, MessageSquare, Phone, Mail } from 'lucide-react';
+import { gmailUrl, whatsappUrl, PUBLIC_EMAIL } from '@/data/site';
+import { X, Send, Bot, RefreshCw, MessageSquare, Mail } from 'lucide-react';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
+}
+
+function renderInlineTokens(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-semibold text-ink">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code key={idx} className="px-1 py-0.5 rounded bg-bg-2 border border-hair font-mono text-[11px] text-cyan">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedChatMessage({ content }: { content: string }) {
+  const lines = content.split('\n');
+  return (
+    <div className="flex flex-col gap-1.5">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+
+        if (line.startsWith('### ')) {
+          return (
+            <div key={idx} className="font-display font-bold text-[13px] text-cyan pt-0.5">
+              {line.slice(4)}
+            </div>
+          );
+        }
+
+        if (line.startsWith('- ') || line.startsWith('• ')) {
+          return (
+            <div key={idx} className="flex items-start gap-1.5 pl-1">
+              <span className="text-signal font-bold mt-0.5">•</span>
+              <span>{renderInlineTokens(line.slice(2))}</span>
+            </div>
+          );
+        }
+
+        return <p key={idx}>{renderInlineTokens(line)}</p>;
+      })}
+    </div>
+  );
 }
 
 export default function ChatPanel({ onClose }: { onClose: () => void }) {
@@ -45,7 +96,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
     if (!text || loading) return;
 
     if (messages.length >= 20) {
-      setError('You have reached the maximum 20 messages for this session. Please book a call to continue.');
+      setError('You have reached the maximum 20 messages for this session. Please reach us on WhatsApp or Gmail to continue.');
       return;
     }
 
@@ -62,7 +113,10 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: newMsgs.slice(-12),
+          messages: newMsgs.slice(-12).map((m) => ({
+            role: m.role,
+            content: m.content.slice(0, 4000),
+          })),
         }),
       });
 
@@ -91,7 +145,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           });
         }
       }
-    } catch (err) {
+    } catch {
       setError(copy.chat.error);
     } finally {
       setLoading(false);
@@ -105,9 +159,9 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed bottom-20 left-4 right-4 md:right-auto md:left-6 md:bottom-20 md:w-[380px] max-h-[85dvh] md:max-h-[70dvh] z-55 flex flex-col rounded-2xl glass-panel border-hair shadow-3 bg-bg-2/95 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200"
+      className="fixed bottom-20 left-3 right-3 sm:left-6 sm:right-auto md:bottom-20 md:w-[380px] max-h-[78dvh] md:max-h-[70dvh] z-55 flex flex-col rounded-2xl glass-panel border-hair shadow-3 bg-bg-2/95 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200"
       role="dialog"
-      aria-label="Lumavane AI Assistant Panel"
+      aria-label="AutenTech AI Assistant Panel"
     >
       {/* Header */}
       <div className="p-4 border-b border-hair flex items-center justify-between">
@@ -117,7 +171,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-display font-semibold text-sm text-ink">Lumavane Assistant</span>
+              <span className="font-display font-semibold text-sm text-ink">AutenTech Assistant</span>
               <span className="px-1.5 py-0.2 rounded-full bg-signal/20 text-signal text-[9px] font-mono font-bold">AI</span>
             </div>
             <span className="text-[11px] text-ink-soft">Grounded in verified services</span>
@@ -149,11 +203,11 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
             <div
               className={`p-3 rounded-xl text-xs leading-relaxed max-w-[85%] ${
                 m.role === 'user'
-                  ? 'bg-signal text-bg font-medium rounded-tr-none'
+                  ? 'bg-signal text-white font-medium rounded-tr-none'
                   : 'bg-glass border border-hair text-ink rounded-tl-none'
               }`}
             >
-              {m.content}
+              {m.role === 'user' ? m.content : <FormattedChatMessage content={m.content} />}
             </div>
           </div>
         ))}
@@ -228,19 +282,33 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           </button>
         </form>
 
-        {/* Permanent Book CTA & Footnote (§28.3, §28.4) */}
-        <div className="flex items-center justify-between pt-1">
+        {/* Permanent Contact CTAs (WhatsApp & Gmail) */}
+        <div className="flex items-center justify-between gap-2 pt-1">
           <span className="text-[10px] text-ink-faint leading-tight">
             {copy.chat.footnote}
           </span>
-          <Link
-            href="/book?source=chat"
-            onClick={handleBookHandoff}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-signal hover:underline shrink-0"
-          >
-            <Calendar className="w-3 h-3" />
-            Book a call
-          </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <a
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleBookHandoff}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#25D366] hover:underline"
+            >
+              <MessageSquare className="w-3 h-3" />
+              WhatsApp
+            </a>
+            <a
+              href={gmailUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleBookHandoff}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-signal hover:underline"
+            >
+              <Mail className="w-3 h-3" />
+              Gmail
+            </a>
+          </div>
         </div>
       </div>
     </div>

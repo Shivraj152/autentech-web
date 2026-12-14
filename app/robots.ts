@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
   const isIndexable = process.env.NEXT_PUBLIC_INDEXABLE === '1';
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lumavane.com';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://autentech.com';
 
   if (!isIndexable) {
     return {

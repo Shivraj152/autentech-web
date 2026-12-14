@@ -9,6 +9,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const rawData = await req.json();
+    if (rawData && rawData.page && !rawData.path) {
+      rawData.path = rawData.page;
+    }
     const result = feedbackSchema.safeParse(rawData);
 
     if (!result.success) {
@@ -30,19 +33,19 @@ export async function POST(req: NextRequest) {
 
     console.info(JSON.stringify({ event: 'feedback_received', path, helpful, ts: Date.now() }));
 
-    // Store in Upstash Redis
+    // Store in Upstash Redis if configured
     if (redis) {
       try {
         const record = { path, helpful, comment: comment || '', ts: new Date().toISOString() };
-        await redis.lpush('lumavane:feedback', JSON.stringify(record));
-        await redis.ltrim('lumavane:feedback', 0, 999);
-      } catch (err) {
+        await redis.lpush('autentech:feedback', JSON.stringify(record));
+        await redis.ltrim('autentech:feedback', 0, 999);
+      } catch {
         // fail silently per §26.2
       }
     }
 
     return NextResponse.json({ ok: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json({ ok: false, error: 'Internal server error' }, { status: 500 });
   }
 }

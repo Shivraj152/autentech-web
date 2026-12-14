@@ -1,12 +1,12 @@
 export const motionConfig = {
   camera: {
-    stiffness: 70,
-    damping: 12,
+    stiffness: 105,
+    damping: 16,
     maxDeviation: 1.2,
-    lookAtLambda: 6,
-    fovLambda: 5,
-    settleTimeLimitMs: 900,
-    maxOvershootFraction: 0.04,
+    lookAtLambda: 8,
+    fovLambda: 7,
+    settleTimeLimitMs: 600,
+    maxOvershootFraction: 0.03,
   },
   cursor: {
     lambda: 6,

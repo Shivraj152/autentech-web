@@ -33,7 +33,7 @@ function getMinor(version) {
   return parseInt(parts[1], 10);
 }
 
-console.log('--- Lumavane Dependency Drift Guard (§3.2) ---');
+console.log('--- AutenTech Dependency Drift Guard (§3.2) ---');
 
 const reactVer = getPkgVersion('react');
 const reactMajor = getMajor(reactVer);

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg4)"/>
+  <circle cx="60" cy="46" r="20" fill="#FECACA" opacity="0.92"/>
+  <path d="M26 106c4-20 18-32 34-32s30 12 34 32" fill="#111827" opacity="0.85"/>
+  <text x="60" y="52" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="16" fill="#0A0A0A">PN</text>
+</svg>

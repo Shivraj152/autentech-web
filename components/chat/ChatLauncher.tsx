@@ -2,46 +2,31 @@
 
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
-import { Bot, Sparkles, X } from 'lucide-react';
+import { Bot, X } from 'lucide-react';
 import { track } from '@/lib/analytics';
 
 const ChatPanel = dynamic(() => import('./ChatPanel'), {
   ssr: false,
 });
 
+export function openAiChat() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('open_autentech_chat'));
+  }
+}
+
 export default function ChatLauncher() {
-  const pathname = usePathname();
-  const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    // Hide on /book, print, or offline (§28.3)
-    if (pathname === '/book') {
-      setVisible(false);
-      return;
-    }
-
-    // Timer: appears after 20s or after hero scrolled out (§28.3)
-    const timer = setTimeout(() => {
-      setVisible(true);
-    }, 20000);
-
-    const handleScroll = () => {
-      if (window.scrollY > 400) {
-        setVisible(true);
-      }
+    const handleOpenEvent = () => {
+      setOpen(true);
+      track('chat_open', { location: 'global_event' });
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [pathname]);
-
-  if (!visible) return null;
+    window.addEventListener('open_autentech_chat', handleOpenEvent);
+    return () => window.removeEventListener('open_autentech_chat', handleOpenEvent);
+  }, []);
 
   const handleToggle = () => {
     const next = !open;
@@ -55,15 +40,21 @@ export default function ChatLauncher() {
     <>
       <div
         id="chat-launcher"
-        className="fixed bottom-6 left-6 z-40"
+        className="hidden md:flex fixed bottom-6 left-6 z-40 items-center"
       >
         <button
           onClick={handleToggle}
-          className="w-12 h-12 rounded-full bg-bg-2 border-2 border-signal text-signal flex items-center justify-center shadow-3 hover:scale-105 hover:bg-signal hover:text-bg transition-all duration-200 focus-visible:outline-signal"
-          aria-label="Ask our AI assistant"
+          className="group flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-bg-2/95 backdrop-blur-xl border-2 border-signal/70 text-ink shadow-3 hover:scale-105 hover:border-signal transition-all duration-200 focus-visible:outline-signal min-h-[44px]"
+          aria-label="Open AutenTech AI Assistant"
           aria-expanded={open}
         >
-          {open ? <X className="w-5 h-5" /> : <Bot className="w-6 h-6" />}
+          <div className="w-7 h-7 rounded-full bg-signal/20 text-signal flex items-center justify-center shrink-0 group-hover:bg-signal group-hover:text-bg transition-colors">
+            {open ? <X className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+          </div>
+          <span className="text-xs font-semibold tracking-wide text-ink flex items-center gap-1.5 pr-1">
+            <span>AI Assistant</span>
+            <span className="inline-block w-2 h-2 rounded-full bg-signal animate-pulse" />
+          </span>
         </button>
       </div>
 

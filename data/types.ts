@@ -3,7 +3,8 @@ export type DepartmentSlug =
   | 'software-engineering'
   | 'cloud-operations'
   | 'data-analytics'
-  | 'strategy-growth';
+  | 'strategy-growth'
+  | 'creative-media';
 
 export interface Service {
   name: string;
@@ -32,21 +33,32 @@ export interface DemoStep {
 
 export interface Demo {
   device: 'phone' | 'laptop';
-  screen: 'chat' | 'booking' | 'funnel' | 'dashboard';
+  screen: 'chat' | 'booking' | 'funnel' | 'dashboard' | 'crm' | 'analytics';
   steps: DemoStep[];
   video?: { mp4: string; webm?: string; poster: string };
 }
+
+export type PortfolioCategory =
+  | 'All Projects'
+  | 'AI Projects'
+  | 'Software Development'
+  | 'Digital Marketing'
+  | 'Video Production'
+  | 'Social Media Design';
 
 export interface Project {
   id: string;
   title: string;
   summary: string;
   department: DepartmentSlug;
+  category?: Exclude<PortfolioCategory, 'All Projects'>;
   kind: 'concept' | 'client';
   sampleMetrics?: { label: string; value: string }[];
   stack: string[];
   demo?: Demo;
   clientName?: string;
+  logoSrc?: string;
+  badgeLabel?: string;
   permissionConfirmed?: boolean;
   approved: boolean;
 }
@@ -57,6 +69,8 @@ export interface Testimonial {
   role: string;
   company: string;
   quote: string;
+  rating?: number;
+  avatar?: string;
   metric?: { label: string; value: string };
   date: string;
   approved: boolean;

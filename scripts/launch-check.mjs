@@ -43,7 +43,7 @@ function scanDir(dirPath) {
   }
 }
 
-console.log('--- Lumavane Content Freeze & Launch Gate (§25.2) ---');
+console.log('--- AutenTech Content Freeze & Launch Gate (§25.2) ---');
 for (const d of SCAN_DIRS) {
   scanDir(path.resolve(process.cwd(), d));
 }

@@ -1,16 +1,12 @@
 export const copy = {
   hero: {
-    label: 'Lumavane · AI · SOFTWARE · CLOUD · GROWTH',
-    h1: 'We build software that thinks, scales and sells.',
+    label: 'AI, Software, Marketing & Creative Media Agency',
+    h1: 'Practical Software, AI Systems & Creative Media',
     subtext:
-      'Websites, apps, AI and cloud for growing businesses. A two-person team that plans, builds and looks after your technology, from first idea to launch and beyond.',
-    ctaPrimary: 'Book a Free Architecture Call',
-    ctaSecondary: 'Chat on WhatsApp',
-    stats: [
-      { value: 'Remote-first', caption: 'Work with us from anywhere' },
-      { value: 'India + Global', caption: 'Clients in any time zone' },
-      { value: '5 departments', caption: 'One team, one clear plan' },
-    ],
+      'We design and ship dependable software, custom AI automation, targeted growth campaigns, and studio-grade video content built around measurable business goals.',
+    ctaPrimary: 'Start Your Project',
+    ctaSecondary: 'View Portfolio',
+    stats: [] as { value: string; caption: string }[],
     scrollCue: 'Scroll to explore',
   },
 
@@ -20,6 +16,7 @@ export const copy = {
     tiles: [
       { text: 'I need a website or app', scene: 'software-engineering' },
       { text: 'I want to use AI in my business', scene: 'ai-automation' },
+      { text: 'I need videos, reels and social content', scene: 'creative-media' },
       { text: 'My systems are slow or keep breaking', scene: 'cloud-operations' },
       { text: 'I want to understand my data', scene: 'data-analytics' },
       { text: 'I need more customers', scene: 'strategy-growth' },
@@ -27,33 +24,43 @@ export const copy = {
   },
 
   process: {
-    heading: 'How we work',
-    sub: 'Five clear steps, from first call to ongoing growth.',
+    heading: 'Our Proven Process',
+    sub: 'Seven transparent phases from initial discovery to sustained exponential growth.',
     steps: [
       {
         number: '01',
-        title: 'Free audit.',
-        desc: "We look at your business, your tools and your goals. You get honest feedback, even if we're not the right fit.",
+        title: 'Discovery',
+        desc: 'Deep-dive into your business model, audience psychology, bottlenecks, and technical or creative goals.',
       },
       {
         number: '02',
-        title: 'Strategy and proposal.',
-        desc: "A clear written plan: what we'll build, how it works and what it costs, in plain language.",
+        title: 'Planning',
+        desc: 'Clear system architecture, content roadmaps, milestones, and transparent deliverables with zero guesswork.',
       },
       {
         number: '03',
-        title: 'Build and setup.',
-        desc: 'We build in small steps and show you progress regularly, so there are no surprises.',
+        title: 'Design',
+        desc: 'Apple-caliber UI/UX prototypes, brand visual systems, and storyboards crafted for clarity and conversion.',
       },
       {
         number: '04',
-        title: 'Launch and optimise.',
-        desc: 'We take it live, check that everything works, then improve it using real results.',
+        title: 'Development',
+        desc: 'Clean, modular engineering, AI agent orchestration, or 4K studio production and motion post-processing.',
       },
       {
         number: '05',
-        title: 'Monthly reporting.',
-        desc: "A simple monthly summary of what's working and what to do next.",
+        title: 'Testing',
+        desc: 'Rigorous QA automation, cross-device checks, performance profiling, and creative retention reviews.',
+      },
+      {
+        number: '06',
+        title: 'Launch',
+        desc: 'Seamless zero-downtime deployment, ad campaign activation, or multi-platform content rollout.',
+      },
+      {
+        number: '07',
+        title: 'Growth',
+        desc: 'Continuous telemetry, conversion optimization, algorithmic iteration, and monthly ROI reporting.',
       },
     ],
   },
@@ -76,6 +83,8 @@ export const copy = {
         "We'd start by finding where your data lives and what decisions you want it to help you make.",
       'strategy-growth':
         "We'd start by looking at your goals, your customers and where technology is holding you back.",
+      'creative-media':
+        "We'd start by defining your brand story, platform formats and creating high-impact visual media that turns viewers into clients.",
       'not-sure':
         "We'd start with a free conversation to understand your business and point you to the right team.",
     },
@@ -93,8 +102,8 @@ export const copy = {
       '3-6-months': 'A three to six month window gives us room to plan and build properly.',
       exploring: "No rush is fine. We'll help you choose the right order of steps.",
     },
-    disclaimer: 'This is a starting point, not a price or a promise. Your written proposal will have the details.',
-    cta: 'Get a quote for this',
+    disclaimer: 'This is a starting point, not a price or a promise. Send your scope on WhatsApp or Gmail for a detailed reply.',
+    cta: 'Send via WhatsApp',
   },
 
   work: {
@@ -124,8 +133,8 @@ export const copy = {
     heading: 'Client feedback',
     emptyState: {
       title: 'Be our first success story.',
-      body: "We're taking on our first pilot projects. Book a free call and let's see if we're a fit.", // CONFIRM before launch
-      button: 'Book a free pilot call',
+      body: "We're taking on our first pilot projects. Message us on WhatsApp or Gmail and let's see if we're a fit.", // CONFIRM before launch
+      button: 'Chat on WhatsApp',
     },
   },
 
@@ -176,18 +185,18 @@ export const copy = {
   },
 
   finalCta: {
-    heading: 'Let’s build something that moves.',
-    sub: 'Tell us what’s slowing your business down. We’ll tell you how we’d fix it.',
-    primary: 'Book a Free Architecture Call',
-    secondary: 'Chat on WhatsApp',
+    heading: 'Ready to Build Your Next System or Campaign?',
+    sub: 'Reach us directly on WhatsApp or Gmail for custom AI automation, full-stack software, digital marketing, or video production.',
+    primary: 'Chat on WhatsApp',
+    secondary: 'Email via Gmail',
   },
 
   cta: {
-    primary: 'Book a Free Architecture Call',
-    short: 'Book a Call',
-    secondary: 'Chat on WhatsApp',
-    scopeCheckResult: 'Get a quote for this',
-    department: 'Talk about this',
+    primary: 'Chat on WhatsApp',
+    short: 'WhatsApp Us',
+    secondary: 'Email via Gmail',
+    scopeCheckResult: 'Send via WhatsApp',
+    department: 'Chat on WhatsApp',
   },
 
   form: {
@@ -200,7 +209,7 @@ export const copy = {
   },
 
   install: {
-    title: 'Keep Lumavane one tap away',
+    title: 'Keep AutenTech one tap away',
     body: 'Add the site to your home screen. It opens like an app and still works on a weak connection.', // CONFIRM before launch
     iosBody: 'Tap the Share icon, then Add to Home Screen.',
     add: 'Add to home screen',
@@ -221,51 +230,64 @@ export const copy = {
     h1: 'This page took a wrong turn.',
     sub: 'Let’s get you back on track.',
     home: 'Go home',
-    book: 'Book a call',
+    book: 'Chat on WhatsApp',
   },
 
   meta: {
-    title: 'Lumavane | AI, Software Development & Digital Marketing Agency',
+    title: 'AutenTech | AI, Software Development, Digital Marketing & Creative Media Agency',
     description:
-      'Lumavane builds websites, mobile apps, AI automation, cloud systems and growth marketing for businesses in India and worldwide. Book a free architecture call.',
+      'Build & Trust Technology. AutenTech specializes in AI Solutions, Software Development, Digital Marketing, Creative Media Production, Video Editing, and Content Creation.',
   },
 
   chat: {
     greeting:
-      "Hi, I'm Lumavane's AI assistant. Ask me what we build or which service fits you. I can't quote prices, but I can point you to a free call.",
+      "Hi, I'm AutenTech's AI assistant. Ask me what we build or which service fits you. For quotes or project kickoffs, message us on WhatsApp or Gmail.",
     placeholder: 'Ask a question',
     starters: [
       'What do you build?',
       'Which service fits me?',
-      'How does booking work?',
+      'How do I contact you?',
       "What don't you do?",
     ],
-    notKnown: "I don't have that detail. The quickest way to get a real answer is a free call.",
-    error: "The assistant isn't answering right now. You can still reach us below.",
-    footnote: 'AI can make mistakes. For anything important, book a call.',
+    notKnown: "I don't have that detail. The quickest way to get a real answer is messaging us on WhatsApp or Gmail.",
+    error: "The assistant isn't answering right now. You can reach us directly on WhatsApp or Gmail below.",
+    footnote: 'AI can make mistakes. Contact us directly on WhatsApp or Gmail.',
   },
 
   pages: {
     about: {
-      title: 'Meet the team',
+      title: 'Building Intelligent Software & Content That Converts',
       intro:
-        'We’re a two-person team based in Tirupati, India, working with clients across India and around the world. You talk directly to the people who do the work.', // CONFIRM before launch
+        'AutenTech is a full-service digital agency specializing in AI Solutions, Software Development, Digital Marketing, Creative Media Production, Video Editing, Branding, and Content Creation — serving ambitious clients across India and worldwide.',
       principles: [
         {
-          title: 'Plain language.',
-          desc: 'We explain things simply, without jargon.', // CONFIRM before launch
+          title: 'Engineering Excellence.',
+          desc: 'Clean, scalable codebases built with Next.js, TypeScript, Python, and modern AI infrastructure.',
         },
         {
-          title: 'Small steps.',
-          desc: 'We build in stages and show progress as we go.', // CONFIRM before launch
+          title: 'Creative Storytelling.',
+          desc: 'Studio-grade 4K video production, crisp 9:16 Reels, and thoughtful brand design.',
         },
         {
-          title: 'Honest advice.',
-          desc: 'If we’re not the right fit, we’ll say so.', // CONFIRM before launch
+          title: 'Measured Growth.',
+          desc: 'Every system and campaign is tied directly to customer acquisition, retention, and ROI.',
         },
       ],
-      toolsTitle: 'Tools we work with',
-      tools: ['React', 'Next.js', 'Node.js', 'Python', 'AWS', 'Azure', 'Google Cloud', 'AI and LLM tools'],
+      toolsTitle: 'Technology & Creative Stack',
+      tools: [
+        'React',
+        'Next.js',
+        'Tailwind',
+        'TypeScript',
+        'Node.js',
+        'Python',
+        'OpenAI',
+        'LangChain',
+        'Premiere Pro',
+        'After Effects',
+        'Photoshop',
+        'Illustrator',
+      ],
     },
   },
 };

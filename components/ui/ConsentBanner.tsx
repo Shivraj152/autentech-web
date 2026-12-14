@@ -12,7 +12,7 @@ export default function ConsentBanner() {
     const gaId = process.env.NEXT_PUBLIC_GA_ID;
     if (!gaId) return;
 
-    const choice = localStorage.getItem('lumavane_consent');
+    const choice = localStorage.getItem('autentech_consent') || localStorage.getItem('lumavane_consent');
     if (!choice) {
       setVisible(true);
     }

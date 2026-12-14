@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Mode, setHtmlMode } from './htmlState';
-import { isSlowConnection } from './net';
+import { Mode, MODE_CHANGE_EVENT, setHtmlMode } from './htmlState';
 
 export function testWebGL(): boolean {
   if (typeof window === 'undefined') return false;
@@ -13,21 +12,29 @@ export function testWebGL(): boolean {
       canvas.getContext('webgl') ||
       canvas.getContext('experimental-webgl');
     return Boolean(gl);
-  } catch (e) {
+  } catch {
+    return false;
+  }
+}
+
+function readStoredLitePreference(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return (localStorage.getItem('autentech_lite_mode') ?? localStorage.getItem('lumavane_lite_mode')) === 'true';
+  } catch {
     return false;
   }
 }
 
 export function useCapability() {
-  // 'pending' on server and initial client render (§8.1)
+  // Start in 'pending' until client checks stored Lite Mode & WebGL so Lite Mode never flashes 3D.
   const [mode, setMode] = useState<Mode>('pending');
   const [liteMode, setLiteMode] = useState<boolean>(false);
 
   const checkCapability = useCallback(() => {
     if (typeof window === 'undefined') return;
 
-    // Read stored lite mode
-    const storedLite = localStorage.getItem('lumavane_lite_mode') === 'true';
+    const storedLite = readStoredLitePreference();
     setLiteMode(storedLite);
 
     if (storedLite) {
@@ -36,17 +43,11 @@ export function useCapability() {
       return;
     }
 
-    const width = window.innerWidth;
-    const isMobile = width < 768;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const deviceMem = navigator.deviceMemory;
-    const isLowMemory = typeof deviceMem === 'number' && deviceMem < 4;
-    const slowNet = isSlowConnection();
     const hasWebGL = testWebGL();
-
-    const isCapable = !isMobile && !prefersReducedMotion && !isLowMemory && !slowNet && hasWebGL;
-
+    const isCapable = hasWebGL && !prefersReducedMotion;
     const resolvedMode: Mode = isCapable ? '3d' : '2d';
+
     setMode(resolvedMode);
     setHtmlMode(resolvedMode);
   }, []);
@@ -60,36 +61,62 @@ export function useCapability() {
       resizeTimer = setTimeout(checkCapability, 200);
     };
 
+    const handleModeSync = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ mode?: Mode }>).detail;
+      const storedLite = readStoredLitePreference();
+      setLiteMode(storedLite);
+      if (detail?.mode === '2d' || detail?.mode === '3d') {
+        setMode(detail.mode);
+      }
+    };
+
+    const handleStorage = (evt: StorageEvent) => {
+      if (evt.key === 'autentech_lite_mode' || evt.key === 'lumavane_lite_mode') {
+        checkCapability();
+      }
+    };
+
     window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener(MODE_CHANGE_EVENT, handleModeSync);
+    window.addEventListener('storage', handleStorage);
+
     return () => {
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener(MODE_CHANGE_EVENT, handleModeSync);
+      window.removeEventListener('storage', handleStorage);
       clearTimeout(resizeTimer);
     };
   }, [checkCapability]);
 
-  const toggleLiteMode = () => {
-    const newLite = !liteMode;
-    setLiteMode(newLite);
+  const toggleLiteMode = useCallback(() => {
+    const nextLite = !readStoredLitePreference();
+    setLiteMode(nextLite);
     try {
-      localStorage.setItem('lumavane_lite_mode', String(newLite));
-    } catch (e) {
-      // ignore
+      localStorage.setItem('autentech_lite_mode', String(nextLite));
+    } catch {
+      // ignore storage errors
     }
-    if (newLite) {
+
+    if (nextLite) {
       setMode('2d');
       setHtmlMode('2d');
     } else {
-      checkCapability();
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const resolved: Mode = testWebGL() && !prefersReducedMotion ? '3d' : '2d';
+      setMode(resolved);
+      setHtmlMode(resolved);
     }
-  };
+  }, []);
 
-  const forceFallback2D = (reason: string) => {
+  const forceFallback2D = useCallback((reason: string) => {
     setMode('2d');
     setHtmlMode('2d');
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('lumavane_fallback', { detail: { reason } }));
+      window.dispatchEvent(new CustomEvent('autentech_fallback', { detail: { reason } }));
     }
-  };
+  }, []);
 
   return { mode, liteMode, toggleLiteMode, forceFallback2D };
 }

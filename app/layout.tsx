@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Sora, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
-import { SITE_NAME, TAGLINE, locale, dir, PUBLIC_EMAIL, PHONE_DISPLAY, LOCATION } from '@/data/site';
+import { SITE_NAME, locale, dir, PUBLIC_EMAIL, PHONE_DISPLAY } from '@/data/site';
 import { copy } from '@/data/copy';
 import { SmoothScrollProvider } from '@/lib/scroll';
 import Navbar from '@/components/ui/Navbar';
@@ -9,7 +9,6 @@ import Footer from '@/components/ui/Footer';
 import WhatsAppFab from '@/components/ui/WhatsAppFab';
 import LiteToggle from '@/components/ui/LiteToggle';
 import ConsentBanner from '@/components/ui/ConsentBanner';
-import Cursor from '@/components/ui/Cursor';
 import InstallPrompt from '@/components/ui/InstallPrompt';
 import AppShell from '@/components/ui/AppShell';
 import ChatLauncher from '@/components/chat/ChatLauncher';
@@ -36,19 +35,29 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#05060a',
+  themeColor: '#0A0A0A',
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://lumavane.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://autentech.com'),
   title: {
     default: copy.meta.title,
     template: `%s | ${SITE_NAME}`,
   },
   description: copy.meta.description,
+  keywords: [
+    'AI Development Company',
+    'Software Development Agency',
+    'Website Development Company',
+    'Digital Marketing Agency',
+    'Video Editing Services',
+    'Content Creation Agency',
+    'Social Media Marketing Agency',
+    'AutenTech',
+  ],
   appleWebApp: {
     capable: true,
     title: SITE_NAME,
@@ -77,15 +86,11 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': ['Organization', 'ProfessionalService'],
     name: SITE_NAME,
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://lumavane.com',
+    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://autentech.com',
     description: copy.meta.description,
     email: PUBLIC_EMAIL,
     telephone: PHONE_DISPLAY,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Tirupati',
-      addressCountry: 'India',
-    },
+    areaServed: ['India', 'Worldwide'],
   };
 
   return (
@@ -111,10 +116,8 @@ export default function RootLayout({
                     window.location.search.indexOf('debug=standalone') !== -1;
                   document.documentElement.setAttribute('data-display', isStandalone ? 'standalone' : 'browser');
 
-                  var isHome = window.location.pathname === '/';
-                  var savedTheme = localStorage.getItem('lumavane_theme') || 'dark';
-                  var theme = isHome ? 'dark' : savedTheme;
-                  document.documentElement.setAttribute('data-theme', theme);
+                  var savedTheme = localStorage.getItem('autentech_theme') || localStorage.getItem('lumavane_theme') || 'dark';
+                  document.documentElement.setAttribute('data-theme', savedTheme);
                 } catch(e) {}
               })();
             `,
@@ -134,7 +137,7 @@ export default function RootLayout({
         </a>
 
         <div className="print-header hidden font-mono text-xs mb-4">
-          Lumavane · {process.env.NEXT_PUBLIC_SITE_URL || 'https://lumavane.com'}
+          AutenTech · {process.env.NEXT_PUBLIC_SITE_URL || 'https://autentech.com'}
         </div>
 
         <SmoothScrollProvider>
@@ -149,7 +152,6 @@ export default function RootLayout({
             <ChatLauncher />
             <ConsentBanner />
             <InstallPrompt />
-            <Cursor />
           </AppShell>
         </SmoothScrollProvider>
 

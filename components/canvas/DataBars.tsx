@@ -4,17 +4,26 @@ import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { motionConfig } from '@/data/motionConfig';
-import { pointerStore, damp, motionTelemetry } from '@/lib/motion';
+import { pointerStore, scrollStore, damp, motionTelemetry } from '@/lib/motion';
 import { DIR_SIGN } from '@/data/cameraPath';
 
-export default function DataBars({ isVisible = true }: { isVisible?: boolean }) {
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+export default function DataBars({
+  isVisible = true,
+  isLight = false,
+}: {
+  isVisible?: boolean;
+  isLight?: boolean;
+}) {
   const groupRef = useRef<THREE.Group>(null);
   const instancedBarsRef = useRef<THREE.InstancedMesh>(null);
+  const instancedCapsRef = useRef<THREE.InstancedMesh>(null);
   const gridFloorRef = useRef<THREE.Mesh>(null);
   const elapsedRef = useRef(0);
   const formedRef = useRef(false);
 
-  const gridSize = 12; // 12x12 = 144 bars (<= 225 cap per §8.2)
+  const gridSize = 12; // 12x12 = 144 bars (budget ≤ 225 cap)
   const totalBars = gridSize * gridSize;
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -30,8 +39,7 @@ export default function DataBars({ isVisible = true }: { isVisible?: boolean }) 
         const x = c * spacing - half;
         const z = r * spacing - half;
         const dist = Math.sqrt(x * x + z * z);
-        // Base deterministic height variation
-        const baseHeight = 0.4 + Math.sin(r * 0.8) * 0.5 + Math.cos(c * 0.8) * 0.6 + 0.8;
+        const baseHeight = 0.5 + Math.sin(r * 0.8) * 0.6 + Math.cos(c * 0.8) * 0.7 + 0.9;
         data.push({ x, z, dist, baseHeight });
       }
     }
@@ -52,39 +60,49 @@ export default function DataBars({ isVisible = true }: { isVisible?: boolean }) 
     }
     motionTelemetry.scenePowerOnElapsed['data-analytics'] = elapsedRef.current;
 
-    // 1. Bars grow from center outward in wave with ~6% overshoot (§2.1 item 2)
-    if (instancedBarsRef.current) {
+    // 1. Volumetric bars and glowing caps rise with ripple wave
+    const isNearScene = Math.abs(scrollStore.progress - 0.58) < 0.35;
+    if (instancedBarsRef.current && instancedCapsRef.current && (isNearScene || !formedRef.current)) {
       barData.forEach((bar, idx) => {
-        const waveDelay = bar.dist * 0.2;
+        const waveDelay = bar.dist * 0.18;
         const localP = Math.min(1, Math.max(0, (elapsedRef.current - waveDelay) / 0.6));
 
-        // Soft 6% overshoot spring
-        const overshootFactor = Math.sin(localP * Math.PI * 0.5) * (1.0 + (1.0 - localP) * 0.06);
+        const overshootFactor = Math.sin(localP * Math.PI * 0.5) * (1.0 + (1.0 - localP) * 0.08);
         const springP = clamp01(overshootFactor);
 
-        // Live undulating heights after power-on
-        const liveWave = Math.sin(elapsedRef.current * 2.5 + bar.dist * 3.0) * 0.3;
+        // Fluid organic height wave animation
+        const liveWave = Math.sin(elapsedRef.current * 2.8 + bar.dist * 2.5) * 0.35;
         const targetHeight = (bar.baseHeight + liveWave) * springP;
-        const height = Math.max(0.02, targetHeight);
+        const height = Math.max(0.04, targetHeight);
 
+        // Main Bar Body
         dummy.position.set(bar.x, height / 2 - 1.2, bar.z);
-        dummy.scale.set(0.24, height, 0.24);
+        dummy.scale.set(0.26, height, 0.26);
         dummy.updateMatrix();
         instancedBarsRef.current!.setMatrixAt(idx, dummy.matrix);
+
+        // Glowing Neon Top Cap
+        dummy.position.set(bar.x, height - 1.2 + 0.015, bar.z);
+        dummy.scale.set(0.28, 0.03, 0.28);
+        dummy.updateMatrix();
+        instancedCapsRef.current!.setMatrixAt(idx, dummy.matrix);
       });
       instancedBarsRef.current.instanceMatrix.needsUpdate = true;
+      instancedCapsRef.current.instanceMatrix.needsUpdate = true;
     }
 
-    // 2. Grid floor radial wipe (§2.1 item 2)
+    // 2. Luminous floor radial wipe
     if (gridFloorRef.current) {
       const mat = gridFloorRef.current.material as THREE.ShaderMaterial;
       if (mat.uniforms) {
         mat.uniforms.uProgress.value = progress;
         mat.uniforms.uTime.value = elapsedRef.current;
+        mat.uniforms.uColorSignal.value.set(isLight ? '#1D4ED8' : '#3B82F6');
+        mat.uniforms.uColorCyan.value.set(isLight ? '#0284C7' : '#06B6D4');
       }
     }
 
-    // 3. Cursor tilt (max 4 deg)
+    // 3. Smooth mouse parallax tilt
     if (groupRef.current) {
       const targetRotX = pointerStore.isTouch
         ? 0.4
@@ -100,16 +118,16 @@ export default function DataBars({ isVisible = true }: { isVisible?: boolean }) 
 
   return (
     <group ref={groupRef} position={[6 * DIR_SIGN, 0, -120]} visible={isVisible}>
-      {/* Grid Floor with radial wipe (1 draw call) */}
+      {/* Holographic Cyber Grid Floor */}
       <mesh ref={gridFloorRef} position={[0, -1.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[6.5, 6.5]} />
+        <planeGeometry args={[7.0, 7.0]} />
         <shaderMaterial
           transparent
           uniforms={{
             uProgress: { value: 0 },
             uTime: { value: 0 },
-            uColorSignal: { value: new THREE.Color('#c6ff3d') },
-            uColorCyan: { value: new THREE.Color('#38e1ff') },
+            uColorSignal: { value: new THREE.Color(isLight ? '#1D4ED8' : '#3B82F6') },
+            uColorCyan: { value: new THREE.Color(isLight ? '#0284C7' : '#06B6D4') },
           }}
           vertexShader={/* glsl */ `
             varying vec2 vUv;
@@ -129,35 +147,43 @@ export default function DataBars({ isVisible = true }: { isVisible?: boolean }) 
               float dist = distance(vUv, vec2(0.5)) * 2.0;
               float wipe = smoothstep(dist, dist - 0.1, uProgress);
 
-              // Grid lines
+              // Sub-divided glowing laser grid lines
               vec2 grid = abs(fract(vUv * 16.0 - 0.5) - 0.5) / fwidth(vUv * 16.0);
               float line = 1.0 - min(min(grid.x, grid.y), 1.0);
 
-              vec3 col = mix(uColorCyan, uColorSignal, sin(uTime + dist * 5.0) * 0.5 + 0.5);
-              gl_FragColor = vec4(col, line * wipe * 0.3);
+              // Circular radar wave pulses
+              float pulse = sin(dist * 20.0 - uTime * 4.0) * 0.5 + 0.5;
+              vec3 col = mix(uColorCyan, uColorSignal, pulse);
+
+              gl_FragColor = vec4(col, line * wipe * 0.45);
             }
           `}
         />
       </mesh>
 
-      {/* Instanced 3D Data Bars (1 draw call) */}
+      {/* Instanced Translucent Smoked Glass Data Bars */}
       <instancedMesh
         ref={instancedBarsRef}
         args={[undefined, undefined, totalBars]}
       >
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial
-          color="#38e1ff"
-          emissive="#c6ff3d"
-          emissiveIntensity={0.3}
-          roughness={0.2}
-          metalness={0.8}
+          color={isLight ? '#1E293B' : '#0e1726'}
+          roughness={isLight ? 0.25 : 0.15}
+          metalness={isLight ? 0.55 : 0.8}
+          transparent
+          opacity={isLight ? 0.92 : 0.88}
         />
+      </instancedMesh>
+
+      {/* Instanced High-Luminance Neon Caps */}
+      <instancedMesh
+        ref={instancedCapsRef}
+        args={[undefined, undefined, totalBars]}
+      >
+        <boxGeometry args={[1, 1, 1]} />
+        <meshBasicMaterial color={isLight ? '#1D4ED8' : '#06B6D4'} />
       </instancedMesh>
     </group>
   );
-}
-
-function clamp01(v: number): number {
-  return Math.max(0, Math.min(1, v));
 }

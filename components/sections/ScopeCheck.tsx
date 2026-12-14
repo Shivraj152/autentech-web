@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { copy } from '@/data/copy';
+import { gmailUrl, whatsappUrl } from '@/data/site';
 import { track } from '@/lib/analytics';
 import {
   DEPARTMENTS,
@@ -12,7 +12,7 @@ import {
   TIMELINES,
   TIMELINE_LABELS,
 } from '@/data/formOptions';
-import { Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
+import { Compass, ArrowRight, RotateCcw, MessageCircle, Mail } from 'lucide-react';
 
 export default function ScopeCheck() {
   const [step, setStep] = useState(1);
@@ -47,7 +47,7 @@ export default function ScopeCheck() {
     track('scope_check_complete', { department, size, timeline: t });
     // Trigger PWA install trigger event (§27.4)
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('lumavane_scope_complete'));
+      window.dispatchEvent(new CustomEvent('autentech_scope_complete'));
     }
     setStep(4);
   };
@@ -72,7 +72,7 @@ export default function ScopeCheck() {
       <div className="flex items-center justify-between border-b border-hair/60 pb-4">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-signal/15 text-signal">
-            <Sparkles className="w-5 h-5" />
+            <Compass className="w-5 h-5" />
           </div>
           <div>
             <h3 className="font-display font-bold text-lg text-ink">
@@ -179,15 +179,35 @@ export default function ScopeCheck() {
               Change answers
             </button>
 
-            <Link
-              href={`/book?department=${department}&size=${size}&timeline=${timeline}`}
-              data-cta="primary"
-              onClick={() => track('cta_click', { location: 'scope-check-result', label: copy.scopeCheck.cta })}
-              className="primary-cta-btn w-full sm:w-auto px-6 py-3 text-xs font-semibold flex items-center justify-center gap-2 min-h-[44px]"
-            >
-              <span>{copy.scopeCheck.cta}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+              <a
+                href={whatsappUrl(
+                  `Hi AutenTech, here is my project scope:\n• Service: ${DEPARTMENT_LABELS[department]}\n• Scope: ${PROJECT_SIZE_LABELS[size]}\n• Timeline: ${TIMELINE_LABELS[timeline]}`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta="primary"
+                onClick={() => track('cta_click', { location: 'scope-check-whatsapp', label: copy.scopeCheck.cta })}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 min-h-[44px] transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 fill-slate-950" />
+                <span>{copy.scopeCheck.cta}</span>
+              </a>
+
+              <a
+                href={gmailUrl(
+                  `Project Scope: ${DEPARTMENT_LABELS[department]}`,
+                  `Hi AutenTech,\n\nHere is my project scope:\n• Service: ${DEPARTMENT_LABELS[department]}\n• Scope: ${PROJECT_SIZE_LABELS[size]}\n• Timeline: ${TIMELINE_LABELS[timeline]}`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track('cta_click', { location: 'scope-check-gmail', label: copy.cta.secondary })}
+                className="primary-cta-btn w-full sm:w-auto px-5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[44px]"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Send via Gmail</span>
+              </a>
+            </div>
           </div>
         </div>
       )}

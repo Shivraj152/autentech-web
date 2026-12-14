@@ -5,7 +5,7 @@ const toEmail = process.env.LEAD_TO_EMAIL || 'shivrajsingh1031111@gmail.com';
 const fromEmail = process.env.RESEND_FROM || 'onboarding@resend.dev';
 
 async function main() {
-  console.log('--- Lumavane Manual Email Test (§23.3) ---');
+  console.log('--- AutenTech Manual Email Test (§23.3) ---');
   if (!apiKey) {
     console.error('[ERROR] RESEND_API_KEY is not configured in environment.');
     process.exit(1);
@@ -19,9 +19,9 @@ async function main() {
     const res = await resend.emails.send({
       from: fromEmail,
       to: toEmail,
-      subject: `[Lumavane Test Lead] Sample Delivery Check (ID: ${sampleLeadId.slice(0, 8)})`,
-      text: `This is a test enquiry sent via Lumavane email pipeline.\nLead ID: ${sampleLeadId}\nTimestamp: ${new Date().toISOString()}`,
-      html: `<h2>Lumavane Email Pipeline Verification</h2><p>Lead ID: <strong>${sampleLeadId}</strong></p><p>Sent at: ${new Date().toISOString()}</p>`,
+      subject: `[AutenTech Test Lead] Sample Delivery Check (ID: ${sampleLeadId.slice(0, 8)})`,
+      text: `This is a test enquiry sent via AutenTech email pipeline.\nLead ID: ${sampleLeadId}\nTimestamp: ${new Date().toISOString()}`,
+      html: `<h2>AutenTech Email Pipeline Verification</h2><p>Lead ID: <strong>${sampleLeadId}</strong></p><p>Sent at: ${new Date().toISOString()}</p>`,
     });
 
     console.log('[SUCCESS] Email sent successfully! Resend Response ID:', res.data?.id || res);

@@ -3,17 +3,16 @@ import { Department } from './types';
 export const departments: Record<string, Department> = {
   'ai-automation': {
     slug: 'ai-automation',
-    title: 'AI & Automation',
-    headline: 'Put AI to work in your business.',
-    tagline: 'Chatbots, automation and custom AI that save you time.',
+    title: 'AI Solutions',
+    headline: 'Intelligent automation, autonomous agents, and custom AI systems.',
+    tagline: 'AI Automation, AI Chatbots, AI Agents, and Business Automation.',
     icon: 'Bot',
     services: [
-      { name: 'Custom AI models', description: 'AI trained or tuned for your business problem.' },
-      { name: 'LLM integration', description: 'Add chat-based AI to your own tools.' },
-      { name: 'AI chatbots', description: 'Answer customers on your website and WhatsApp, day and night.' },
-      { name: 'NLP pipelines', description: 'Turn emails, documents and chats into usable data.' },
-      { name: 'RPA bots', description: 'Software robots that handle repetitive tasks.' },
-      { name: 'WhatsApp lead automation', description: 'Reply to enquiries and follow up automatically.' },
+      { name: 'AI Automation', description: 'End-to-end automated workflows that eliminate repetitive operational bottlenecks.' },
+      { name: 'AI Chatbots', description: '24/7 conversational AI on your website and WhatsApp trained on your knowledge base.' },
+      { name: 'AI Agents', description: 'Autonomous multi-step agents that research, qualify leads, and execute tasks.' },
+      { name: 'AI Integrations', description: 'Connect OpenAI, LangChain, and vector databases directly into your existing stack.' },
+      { name: 'Business Automation', description: 'Smart CRM routing, document parsing, and automated follow-up pipelines.' },
     ],
     intro:
       "Many businesses lose hours every week to messages, forms and follow-ups that a computer could handle. We find those tasks, then build the chatbot, workflow or AI tool that takes them off your team's plate. You decide what gets automated, and a person can always step in.",
@@ -49,19 +48,16 @@ export const departments: Record<string, Department> = {
   },
   'software-engineering': {
     slug: 'software-engineering',
-    title: 'Software Engineering',
-    headline: 'Software built around how you work.',
-    tagline: 'Websites, apps and business systems, built properly.',
+    title: 'Software Development',
+    headline: 'High-performance digital products engineered for scale.',
+    tagline: 'Websites, Web Apps, Mobile Apps, SaaS Applications, and E-commerce Systems.',
     icon: 'Code2',
     services: [
-      { name: 'Web apps', description: 'Fast, secure websites and web platforms.' },
-      { name: 'Mobile apps', description: 'iOS and Android apps your customers will use.' },
-      { name: 'E-commerce', description: 'Online stores that are easy to run and easy to buy from.' },
-      { name: 'ERP and CRM systems', description: 'Manage customers, stock and operations in one place.' },
-      { name: 'UI/UX design', description: 'Clear, friendly screens people understand at a glance.' },
-      { name: 'Web3', description: 'Blockchain features, when your project truly needs them.' },
-      { name: 'Testing and QA', description: 'Automated checks that catch problems before launch.' },
-      { name: 'Maintenance', description: 'Updates, fixes and improvements after launch.' },
+      { name: 'Websites', description: 'Ultra-fast, SEO-engineered marketing websites built with Next.js and React.' },
+      { name: 'Web Apps', description: 'Interactive, scalable web platforms with enterprise-grade UI/UX.' },
+      { name: 'Mobile Apps', description: 'Cross-platform iOS and Android experiences built for speed and retention.' },
+      { name: 'SaaS Applications', description: 'Multi-tenant cloud software with authentication, billing, and live dashboards.' },
+      { name: 'E-commerce Systems', description: 'High-converting online storefronts with seamless checkout and inventory sync.' },
     ],
     intro:
       'A website or app should make your work easier, not add to it. We start with what your users need to do, build the simplest version that does it well, and keep improving it after launch.',
@@ -185,17 +181,16 @@ export const departments: Record<string, Department> = {
   },
   'strategy-growth': {
     slug: 'strategy-growth',
-    title: 'Strategy & Growth',
-    headline: 'A clear plan, then more customers.',
-    tagline: 'Technology advice and AI-driven marketing that grows your business.',
+    title: 'Digital Marketing',
+    headline: 'Data-backed acquisition that turns attention into revenue.',
+    tagline: 'SEO, Meta Ads, Google Ads, Lead Generation, and Social Media Marketing.',
     icon: 'TrendingUp',
     services: [
-      { name: 'Virtual CTO', description: 'Senior technology guidance without a full-time hire.' },
-      { name: 'Security and compliance readiness', description: 'Prepare for audits and customer questions.' },
-      { name: 'AI strategy', description: 'Find where AI will pay off, and where it won’t.' },
-      { name: 'SEO', description: 'Get found on Google by people ready to buy.' },
-      { name: 'Google and Meta Ads', description: 'Paid campaigns tracked to real enquiries.' },
-      { name: 'Social media and content', description: 'Consistent content that builds trust.' },
+      { name: 'SEO', description: 'Technical and content SEO that ranks your brand at the top of search.' },
+      { name: 'Meta Ads', description: 'Targeted Instagram & Facebook ad campaigns paired with clean direct-response creative.' },
+      { name: 'Google Ads', description: 'High-intent search and display campaigns tracked directly to qualified leads.' },
+      { name: 'Lead Generation', description: 'Full-funnel landing pages, lead magnets, and automated CRM nurturing.' },
+      { name: 'Social Media Marketing', description: 'Consistent multi-platform distribution that builds authority and trust.' },
     ],
     intro:
       'Sometimes the next step is a clear plan, not more software. We help you decide what to build and what to skip, and how to get found by customers, with technology advice and marketing that is tracked to real enquiries.',
@@ -227,8 +222,72 @@ export const departments: Record<string, Department> = {
         slug: 'software-engineering',
         reason: 'Ready to build the plan?', // CONFIRM before launch
       },
+      {
+        slug: 'creative-media',
+        reason: 'Need high-converting video and social creative for your growth?',
+      },
+    ],
+  },
+  'creative-media': {
+    slug: 'creative-media',
+    title: 'Creative Media & Video Production',
+    headline: 'Transform Ideas Into Engaging Visual Experiences',
+    tagline: 'Social media creatives, cinematic reels and full-scale video production that drives results.',
+    icon: 'Film',
+    services: [
+      { name: 'Video Production', description: 'Promotional videos, brand films, corporate profiles, product showcases, and event highlights.' },
+      { name: 'Video Editing', description: 'YouTube long-form, podcast post-production, cinematic pacing, color grading, and sound design.' },
+      { name: 'Reel Editing', description: 'High-retention 9:16 vertical cuts engineered for Instagram Reels, TikTok, and YouTube Shorts.' },
+      { name: 'Motion Graphics', description: 'Kinetic typography, 2D/3D explainer overlays, UI animations, and dynamic transitions.' },
+      { name: 'Social Media Design', description: 'Instagram posts, swipeable carousels, stories, Facebook posts, and LinkedIn brand decks.' },
+      { name: 'Thumbnail Design', description: 'Click-optimized YouTube thumbnails and ad creatives engineered for maximum CTR.' },
+      { name: 'Branding Content', description: 'Cohesive visual branding assets, banners, promotional graphics, and creative direction.' },
+    ],
+    intro:
+      'At AutenTech, we create high-quality visual content that helps businesses build stronger brands, attract more customers, and stand out in the digital world. From social media creatives and professional reels to complete video production and branding content, we deliver engaging media solutions that drive results.',
+    whoItsFor: [
+      'Brands looking to scale organic reach through high-retention Reels & YouTube Shorts',
+      'Businesses needing high-end corporate, brand, or product showcase videos',
+      'Companies wanting platform-optimized social media content and ad creatives',
+    ],
+    faq: [
+      {
+        id: 'media-platforms',
+        question: 'What video formats and platforms do you create for?',
+        answer:
+          'We produce vertical short-form (Instagram Reels, TikTok, YouTube Shorts in 9:16), long-form horizontal (YouTube, Brand Films, Website Hero Videos in 16:9), and square feed formats. Every asset is platform-engineered for peak algorithmic retention and CTR.',
+      },
+      {
+        id: 'media-raw-footage',
+        question: 'Can you handle editing if we already have raw footage?',
+        answer:
+          'Yes. We offer complete post-production: pacing optimization, color grading, motion graphics, sound design, SFX, and custom subtitles to turn your raw clips into polished, high-performing content.',
+      },
+      {
+        id: 'media-turnaround',
+        question: 'What is your typical turnaround time?',
+        answer:
+          'For ongoing short-form reels and social creatives, turnaround is typically 24 to 48 hours. Full-scale on-location shoots and brand films depend on scope and are mapped out transparently in your production calendar.',
+      },
+    ],
+    related: [
+      {
+        slug: 'strategy-growth',
+        reason: 'Want paid ads and distribution strategy for your videos?',
+      },
+      {
+        slug: 'software-engineering',
+        reason: 'Need a high-converting website or landing page for your brand?',
+      },
     ],
   },
 };
 
 export const departmentList = Object.values(departments);
+
+export const primaryServicePillars = [
+  departments['ai-automation'],
+  departments['software-engineering'],
+  departments['strategy-growth'],
+  departments['creative-media'],
+];

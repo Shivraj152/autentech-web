@@ -4,6 +4,7 @@ export const DEPARTMENTS = [
   'cloud-operations',
   'data-analytics',
   'strategy-growth',
+  'creative-media',
   'not-sure',
 ] as const;
 
@@ -65,10 +66,11 @@ export const PROJECT_SIZE_LABELS: Record<typeof PROJECT_SIZES[number], string> =
 };
 
 export const DEPARTMENT_LABELS: Record<typeof DEPARTMENTS[number], string> = {
-  'ai-automation': 'AI & Automation',
-  'software-engineering': 'Software Engineering',
+  'ai-automation': 'AI Solutions',
+  'software-engineering': 'Software Development',
   'cloud-operations': 'Cloud & Operations',
   'data-analytics': 'Data & Analytics',
-  'strategy-growth': 'Strategy & Growth',
+  'strategy-growth': 'Digital Marketing',
+  'creative-media': 'Creative Media & Video Production',
   'not-sure': 'Not sure yet',
 };

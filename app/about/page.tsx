@@ -1,28 +1,27 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { copy } from '@/data/copy';
-import { founders, SITE_NAME } from '@/data/site';
+import { founders, gmailUrl, PHONE_DISPLAY, PUBLIC_EMAIL, whatsappUrl } from '@/data/site';
 import Avatar from '@/components/ui/Avatar';
 import PageFeedback from '@/components/ui/PageFeedback';
-import { ArrowRight, ShieldAlert, CheckCircle2, Cpu } from 'lucide-react';
+import { ShieldAlert, CheckCircle2, Cpu, MessageCircle, Mail } from 'lucide-react';
 import { LinkedinIcon } from '@/components/ui/SocialIcons';
 
 export const metadata: Metadata = {
   title: 'About Us & Founders',
   description:
-    'Meet the engineering founders behind Lumavane. Two-person remote-first technology studio in Tirupati, India serving clients worldwide.',
+    'Meet the engineering founders behind AutenTech. Remote-first technology & creative studio serving clients across India and worldwide.',
 };
 
 export default function AboutPage() {
   return (
-    <div className="w-full max-w-5xl mx-auto px-6 py-28 flex flex-col gap-16">
+    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-24 sm:py-28 flex flex-col gap-12 sm:gap-16">
       {/* Hero Header */}
       <div className="flex flex-col items-center text-center gap-4 max-w-2xl mx-auto">
         <span className="text-xs font-mono font-bold text-signal uppercase tracking-widest">
-          About Lumavane
+          About AutenTech
         </span>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-ink">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink">
           {copy.pages.about.title}
         </h1>
         <p className="text-base sm:text-lg text-ink-soft leading-relaxed">
@@ -31,23 +30,23 @@ export default function AboutPage() {
       </div>
 
       {/* Two Founder Cards (§6, §13.1, §15.1, §25.4) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {founders.map((founder, idx) => (
           <div
             key={idx}
-            className="p-8 rounded-3xl glass-panel border-hair shadow-2 flex flex-col justify-between gap-6"
+            className="p-5 sm:p-8 rounded-3xl glass-panel border-hair shadow-2 flex flex-col justify-between gap-6"
           >
             <div className="flex items-start gap-4">
               <Avatar name={founder.name} size={72} />
-              <div>
-                <h3 className="font-display font-bold text-xl text-ink">{founder.name}</h3>
+              <div className="min-w-0">
+                <h3 className="font-display font-bold text-lg sm:text-xl text-ink">{founder.name}</h3>
                 <div className="text-xs font-semibold text-signal mt-0.5">{founder.role}</div>
                 {founder.linkedin && (
                   <a
                     href={founder.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-signal transition-colors mt-2"
+                    className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-signal transition-colors mt-1 min-h-[38px] sm:min-h-0"
                   >
                     <LinkedinIcon className="w-3.5 h-3.5" />
                     <span>LinkedIn Profile</span>
@@ -124,14 +123,27 @@ export default function AboutPage() {
         <h3 className="font-display text-2xl font-bold text-ink">
           Want to discuss your systems with us directly?
         </h3>
-        <Link
-          href="/book"
-          data-cta="primary"
-          className="primary-cta-btn px-8 py-3.5 text-sm font-semibold inline-flex items-center gap-2 min-h-[44px]"
-        >
-          <span>{copy.cta.primary}</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <a
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cta="primary"
+            className="px-7 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-sm font-bold inline-flex items-center gap-2 min-h-[44px] transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 fill-slate-950" />
+            <span>WhatsApp ({PHONE_DISPLAY})</span>
+          </a>
+          <a
+            href={gmailUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="primary-cta-btn px-7 py-3.5 text-sm font-semibold inline-flex items-center gap-2 min-h-[44px]"
+          >
+            <Mail className="w-4 h-4" />
+            <span>Gmail ({PUBLIC_EMAIL})</span>
+          </a>
+        </div>
       </div>
 
       <PageFeedback />

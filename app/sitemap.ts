@@ -4,7 +4,7 @@ import { getVisibleCaseStudies } from '@/data/caseStudies';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const isIndexable = process.env.NEXT_PUBLIC_INDEXABLE === '1';
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lumavane.com';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://autentech.com';
 
   if (!isIndexable) {
     return [];
@@ -18,16 +18,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${siteUrl}/book`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
       url: `${siteUrl}/about`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/contact`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.9,
     },
     {
       url: `${siteUrl}/privacy`,

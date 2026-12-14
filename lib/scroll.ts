@@ -36,11 +36,11 @@ export function scrollToScene(id: string, immediate: boolean = false) {
   const st = ScrollTrigger.getById(id);
   const element = document.getElementById(id);
 
-  if (globalLenis && st) {
-    globalLenis.scrollTo(st.start, {
-      duration: immediate ? 0 : 1.6,
+  if (globalLenis && (st || element)) {
+    globalLenis.scrollTo(st ? st.start : element!, {
+      duration: immediate ? 0 : 1.35,
+      offset: st ? 0 : -72,
       force: true,
-      lock: true,
     });
   } else if (element) {
     element.scrollIntoView({
@@ -71,55 +71,72 @@ export function SmoothScrollProvider({
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
-    // 1. Initialise Lenis without autoRaf (GSAP ticker drives it per §3.1)
+    // 1. Initialise Lenis in lockstep with GSAP ticker for buttery inertial glide
     const lenis = new Lenis({
       autoRaf: false,
-      lerp: 0.1,
+      lerp: 0.085,
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.4,
+      infinite: false,
     });
 
     lenisRef.current = lenis;
     globalLenis = lenis;
+    (window as unknown as { __autentechLenisActive?: boolean }).__autentechLenisActive = true;
 
-    // 2. Lenis tells ScrollTrigger on every scroll
-    lenis.on('scroll', (e: { scroll: number; limit: number; velocity: number }) => {
-      ScrollTrigger.update();
-      scrollStore.progress = e.limit > 0 ? e.scroll / e.limit : 0;
-      scrollStore.velocity = e.velocity || 0;
-    });
-
-    // 3. GSAP ticker drives Lenis (seconds to ms)
-    const tickerCallback = (time: number) => {
+    // 2. GSAP ticker drives Lenis RAF (seconds to ms)
+    const tickerFn = (time: number) => {
       lenis.raf(time * 1000);
     };
-    gsap.ticker.add(tickerCallback);
-    gsap.ticker.lagSmoothing(0); // 4. Prevent jitter
 
-    // Global ScrollTrigger for master progress update
-    const masterTrigger = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onUpdate: (self) => {
-        scrollStore.progress = self.progress;
-        scrollStore.velocity = self.getVelocity() / 1000;
-      },
+    gsap.ticker.add(tickerFn);
+    gsap.ticker.lagSmoothing(0);
+
+    // 3. Single source of truth for smooth scroll progression
+    lenis.on('scroll', (e: { scroll: number; limit: number; velocity: number }) => {
+      ScrollTrigger.update();
+      if (e.limit > 0) {
+        scrollStore.progress = Math.min(1, Math.max(0, e.scroll / e.limit));
+      }
+      scrollStore.velocity = (e.velocity || 0) * 0.05;
     });
+
+    // 4. Instant document resize observer: updates Lenis limits whenever 2D/3D mode toggles
+    let resizeTimer: NodeJS.Timeout;
+    const resizeObserver = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        lenis.resize();
+        ScrollTrigger.refresh();
+      }, 50);
+    });
+
+    if (document.body) {
+      resizeObserver.observe(document.body);
+    }
 
     // Handle initial hash jump after refresh
     const hash = window.location.hash.replace('#', '');
     if (hash) {
       setTimeout(() => {
+        lenis.resize();
         ScrollTrigger.refresh();
         scrollToScene(hash, true);
       }, 100);
     }
 
     return () => {
-      gsap.ticker.remove(tickerCallback);
-      masterTrigger.kill();
+      clearTimeout(resizeTimer);
+      resizeObserver.disconnect();
+      gsap.ticker.remove(tickerFn);
       lenis.destroy();
       ScrollTrigger.getAll().forEach((t) => t.kill());
       lenisRef.current = null;
       globalLenis = null;
+      (window as unknown as { __autentechLenisActive?: boolean }).__autentechLenisActive = false;
     };
   }, [enabled]);
 

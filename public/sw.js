@@ -1,7 +1,7 @@
-// Lumavane Hand-Crafted Service Worker (§27.2)
-const SW_VERSION = 'lumavane-v1.0.0';
-const CACHE_NAME = `lumavane-static-${SW_VERSION}`;
-const RUNTIME_CACHE = `lumavane-runtime-${SW_VERSION}`;
+// AutenTech Hand-Crafted Service Worker (§27.2)
+const SW_VERSION = 'autentech-v1.0.3';
+const CACHE_NAME = `autentech-static-${SW_VERSION}`;
+const RUNTIME_CACHE = `autentech-runtime-${SW_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 60;
 
 const PRECACHE_URLS = ['/offline'];
@@ -34,13 +34,21 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  // Never intercept dev / localhost requests so Next.js HMR & chunk hashes stay fresh
+  if (
+    self.location.hostname === 'localhost' ||
+    self.location.hostname === '127.0.0.1'
+  ) {
+    return;
+  }
+
   // 1. Only handle same-origin GET requests (§27.2 rule 1)
   if (request.method !== 'GET' || url.origin !== self.location.origin) {
     return;
   }
 
-  // 2. NEVER cache /api/* or /book (§27.2 rule 2)
-  if (url.pathname.startsWith('/api/') || url.pathname === '/book' || url.pathname.startsWith('/book/')) {
+  // 2. NEVER cache /api/*
+  if (url.pathname.startsWith('/api/')) {
     return;
   }
 
@@ -56,13 +64,15 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        });
+        return fetch(request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+            return response;
+          })
+          .catch(() => caches.match(request).then((fallback) => fallback || Response.error()));
       })
     );
     return;
